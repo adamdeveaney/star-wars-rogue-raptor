@@ -1,0 +1,2296 @@
+﻿:root {
+  --bg-dark: #070b12;
+  --steel-900: #0e1520;
+  --steel-800: #182333;
+  --steel-700: #26364c;
+  --steel-600: #3d5473;
+  --steel-hi: #7fa0c7;
+  --steel-light: #9cb4cf;
+  --amber: #ffb636;
+  --amber-hot: #ffe078;
+  --cyan: #3ee6ff;
+  --green: #43f07d;
+  --red: #ff4a4a;
+  --text: #eaf2fb;
+  --muted: #8ea3bd;
+  --ui-metal-tex: none;
+  --font-mono: 'Consolas', 'Courier New', ui-monospace, monospace;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #03060b;
+  color: var(--text);
+  font-family: var(--font-mono);
+  touch-action: none;
+}
+
+#app {
+  width: 100%;
+  height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(circle at 50% 25%, #17253a 0%, #060a11 60%, #020306 100%);
+}
+
+#game-shell {
+  position: relative;
+  width: min(100vw, calc(100dvh * 9 / 16), 540px);
+  height: min(100dvh, calc(100vw * 16 / 9), 960px);
+  aspect-ratio: 9 / 16;
+  max-width: 540px;
+  max-height: 960px;
+  background: #070c14;
+  overflow: hidden;
+  border: 2px solid #486282;
+  box-shadow:
+    inset 0 0 0 1px #0d1521,
+    0 0 0 2px #0b111a,
+    0 24px 64px rgba(0, 0, 0, 0.92);
+}
+
+#game-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* === HYPERREALISTIC MACHINED TITANIUM ARMOR PANELS === */
+.hud-top,
+.panel-box,
+.hangar-ship-strip,
+.shop-card,
+.debrief-box,
+.modal-box,
+.wave-detail,
+.sector-desc,
+.combat-btn {
+  background-image: url('./assets/ui_metal.jpg?v=6');
+  background-repeat: repeat;
+  background-size: 180px 180px;
+}
+
+/* OVERLAYS & COCKPIT HUD */
+.overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: max(6px, env(safe-area-inset-top)) 10px max(8px, env(safe-area-inset-bottom));
+}
+
+/* #22 Classic Raptor slim riveted brushed-steel vertical side rails */
+.cockpit-rail {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 6px;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(
+      180deg,
+      #4a5f78 0 2px,
+      #1a2536 2px 10px,
+      #0c121c 10px 12px
+    );
+  box-shadow: inset 0 0 2px rgba(255, 255, 255, 0.25), 0 0 6px rgba(0, 0, 0, 0.85);
+  z-index: 2;
+}
+
+.rail-left {
+  left: 0;
+  border-right: 1px solid #6c88ab;
+}
+
+.rail-right {
+  right: 0;
+  border-left: 1px solid #6c88ab;
+}
+
+/* #23 Low-Hull Red Alert Cockpit Feedback */
+@keyframes critPulse {
+  0%, 100% { box-shadow: inset 0 0 18px rgba(255, 35, 50, 0.22); }
+  50% { box-shadow: inset 0 0 32px rgba(255, 35, 50, 0.52); }
+}
+
+.overlay.hull-critical {
+  animation: critPulse 0.85s ease-in-out infinite;
+}
+
+.overlay.hull-critical .hud-top {
+  border-top-color: #ff6670;
+  border-bottom-color: #7d1520;
+}
+
+.overlay.hull-critical .cockpit-rail {
+  border-color: #ff4a5a;
+}
+
+.crit-led {
+  font-size: 8px;
+  font-weight: 900;
+  color: #fff;
+  background: #d91e30;
+  border: 1px solid #ff8a95;
+  padding: 0 3px;
+  letter-spacing: 0.5px;
+  animation: critBlink 0.5s steps(2) infinite;
+}
+
+@keyframes critBlink {
+  0% { opacity: 1; }
+  50% { opacity: 0.25; }
+}
+
+.hud-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 6px 8px;
+  background-color: rgba(15, 24, 38, 0.9);
+  border-top: 2px solid #6b89ad;
+  border-left: 2px solid #597496;
+  border-right: 2px solid #131d2b;
+  border-bottom: 2px solid #0b121c;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.hud-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 124px;
+}
+
+.bar-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.bar-label {
+  font-size: 9px;
+  font-weight: 800;
+  color: var(--steel-light);
+  width: 28px;
+  letter-spacing: 0.6px;
+  text-shadow: 0 1px 0 #000;
+}
+
+.bar-track {
+  flex: 1;
+  height: 9px;
+  background: #060b12;
+  border-top: 1px solid #04070d;
+  border-left: 1px solid #04070d;
+  border-right: 1px solid #486382;
+  border-bottom: 1px solid #486382;
+  overflow: hidden;
+  position: relative;
+}
+
+.bar-fill {
+  height: 100%;
+  width: 100%;
+  transition: width 0.1s linear;
+  background-image: repeating-linear-gradient(
+    90deg,
+    transparent 0 6px,
+    rgba(0, 0, 0, 0.35) 6px 8px
+  );
+}
+
+.hull-fill {
+  background-color: #36e878;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.45);
+}
+
+.bar-num {
+  font-size: 9px;
+  font-weight: 700;
+  color: #fff;
+  width: 22px;
+  text-align: right;
+  text-shadow: 0 1px 0 #000;
+}
+
+.shield-pips {
+  display: flex;
+  gap: 3px;
+  align-items: center;
+  height: 9px;
+}
+
+.shield-pip {
+  width: 12px;
+  height: 8px;
+  background: #091321;
+  border-top: 1px solid #04080f;
+  border-left: 1px solid #04080f;
+  border-right: 1px solid #3c587a;
+  border-bottom: 1px solid #3c587a;
+}
+
+.shield-pip.active {
+  background: linear-gradient(180deg, #b8fbff 0%, #2bc4f7 45%, #126fa3 100%);
+  border-color: #d4fcff;
+  box-shadow: 0 0 6px rgba(62, 230, 255, 0.8);
+}
+
+.hud-meta {
+  text-align: right;
+  flex: 1;
+  background: #070d17;
+  padding: 2px 6px;
+  border-top: 1px solid #04070d;
+  border-left: 1px solid #04070d;
+  border-right: 1px solid #456080;
+  border-bottom: 1px solid #456080;
+}
+
+.cash-readout {
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  color: #ff9c24;
+  text-shadow: 0 1px 0 #260d00, 0 0 8px rgba(255, 136, 20, 0.7);
+}
+
+.wave-readout {
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--cyan);
+  letter-spacing: 0.8px;
+}
+
+.hud-actions {
+  display: flex;
+  gap: 4px;
+  pointer-events: auto;
+}
+
+.icon-btn {
+  width: 29px;
+  height: 29px;
+  border-top: 2px solid #7594b8;
+  border-left: 2px solid #5d7a9c;
+  border-right: 2px solid #131d2b;
+  border-bottom: 2px solid #0b121c;
+  background: linear-gradient(180deg, #2d425e, #162336);
+  color: var(--text);
+  font-size: 12px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+.icon-btn:active {
+  transform: translateY(1px);
+  border-top-color: #131d2b;
+  border-left-color: #131d2b;
+  border-right-color: #6b89ad;
+  border-bottom-color: #6b89ad;
+}
+
+/* ION SCANNER BOSS HUD */
+.boss-hud {
+  margin: 5px 10px auto;
+  padding: 5px 8px;
+  background: rgba(24, 7, 12, 0.92);
+  border-top: 2px solid #ff6b78;
+  border-left: 2px solid #d93848;
+  border-right: 2px solid #4f1119;
+  border-bottom: 2px solid #360b10;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.7);
+}
+
+.boss-hud-header {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  font-weight: 800;
+  color: #ff99a2;
+  margin-bottom: 3px;
+  letter-spacing: 0.8px;
+  text-shadow: 0 1px 0 #000;
+}
+
+.boss-bar-track {
+  height: 9px;
+  background: #140507;
+  border: 1px solid #8a2633;
+  position: relative;
+  overflow: hidden;
+}
+
+/* #24 Animated green radar sweep inside Ion Scanner boss bar */
+@keyframes ionSweep {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(420%); }
+}
+
+.boss-hud.scanner-active .boss-bar-track::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 28%;
+  background: linear-gradient(90deg, transparent, rgba(67, 240, 125, 0.55), transparent);
+  animation: ionSweep 1.6s linear infinite;
+  pointer-events: none;
+}
+
+.boss-bar-fill {
+  height: 100%;
+  width: 100%;
+  background: repeating-linear-gradient(90deg, #ff2a40 0 8px, #ff8833 8px 10px);
+}
+
+/* CENTER WAVE BANNER */
+.center-banner {
+  position: absolute;
+  top: 40%;
+  left: 8px;
+  right: 8px;
+  transform: translateY(-50%);
+  text-align: center;
+  padding: 12px 10px;
+  background: linear-gradient(90deg, transparent, rgba(8, 16, 28, 0.93) 14%, rgba(8, 16, 28, 0.93) 86%, transparent);
+  border-top: 2px solid rgba(62, 230, 255, 0.75);
+  border-bottom: 2px solid rgba(62, 230, 255, 0.75);
+  pointer-events: none;
+}
+
+.banner-sub {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--cyan);
+  letter-spacing: 2.2px;
+}
+
+.banner-main {
+  font-size: 23px;
+  font-weight: 800;
+  color: var(--amber-hot);
+  letter-spacing: 2px;
+  text-shadow: 0 2px 0 #000, 0 0 12px rgba(255, 182, 54, 0.4);
+  margin: 2px 0;
+}
+
+.banner-hint {
+  font-size: 9px;
+  color: #b7cae0;
+  letter-spacing: 0.8px;
+}
+
+/* BOTTOM METALLIC COMBAT THUMB CONSOLES */
+.hud-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding-bottom: 4px;
+}
+
+.combat-btn {
+  pointer-events: auto;
+  min-width: 96px;
+  padding: 5px 7px;
+  background-color: rgba(18, 26, 38, 0.94);
+  border-top: 2px solid #8aa6c7;
+  border-left: 2px solid #6b84a3;
+  border-right: 2px solid #0b111a;
+  border-bottom: 2px solid #060a10;
+  color: var(--text);
+  font-family: var(--font-mono);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  cursor: pointer;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+.combat-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
+}
+
+.combat-btn-tag {
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.9px;
+  color: var(--steel-light);
+  text-shadow: 0 1px 0 #000;
+}
+
+.hud-w-icon {
+  width: 44px;
+  height: 44px;
+  display: block;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.75);
+}
+
+.combat-btn-val {
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--amber-hot);
+  max-width: 108px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-shadow: 0 1px 0 #000;
+}
+
+.bomb-btn {
+  border-top-color: #ff9966;
+  border-left-color: #d95e36;
+  border-right-color: #3d120a;
+  border-bottom-color: #240a05;
+  background-color: rgba(46, 20, 18, 0.92);
+}
+
+.bomb-btn.empty {
+  opacity: 0.42;
+}
+
+.bomb-glyph {
+  font-size: 24px;
+  line-height: 34px;
+  color: #ff8c42;
+  text-shadow: 0 0 8px rgba(255, 110, 40, 0.65);
+}
+
+.pixel-icon {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+.pixel-preview {
+  display: block;
+}
+
+/* FULL SCREEN PANELS (TITLE / HANGAR / DEBRIEF) â€” HYPERREAL STARFIGHTER HANGAR BULKHEAD */
+.screen-panel {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: max(10px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom));
+  background:
+    linear-gradient(180deg, rgba(6, 10, 18, 0.62) 0%, rgba(6, 10, 18, 0.76) 55%, rgba(4, 7, 13, 0.88) 100%),
+    url('./assets/ui_title_bg.jpg?v=1') center / cover no-repeat;
+  overflow: hidden;
+}
+
+/* TITLE SCREEN */
+#screen-title {
+  justify-content: space-between;
+  align-items: center;
+  text-align: center;
+  padding-top: 18px;
+  padding-bottom: 14px;
+}
+
+.title-emblem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.title-kicker {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: var(--cyan);
+  margin-bottom: 4px;
+  text-shadow: 0 1px 0 #000;
+}
+
+.game-title {
+  margin: 0;
+  font-size: 54px;
+  line-height: 0.94;
+  letter-spacing: 5px;
+  background: linear-gradient(180deg, #fff9db 0%, #ffc444 42%, #c95812 85%, #752708 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 4px 0 #1f0c04) drop-shadow(0 0 14px rgba(255, 160, 40, 0.35));
+}
+
+.game-subtitle {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 3.5px;
+  color: #c2d4e8;
+  margin-top: 4px;
+  margin-bottom: 10px;
+  text-shadow: 0 2px 0 #000;
+}
+
+.title-preview {
+  width: 196px;
+  height: 147px;
+  border-top: 2px solid #8ca8c9;
+  border-left: 2px solid #6b85a6;
+  border-right: 2px solid #0b111a;
+  border-bottom: 2px solid #060a10;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.88), 0 0 0 1px rgba(62, 230, 255, 0.25);
+}
+
+.panel-box {
+  width: 100%;
+  background-color: #131e2e;
+  border-top: 2px solid #6b89ad;
+  border-left: 2px solid #567091;
+  border-right: 2px solid #0e1621;
+  border-bottom: 2px solid #090e17;
+  padding: 9px;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.65);
+}
+
+.compact-box {
+  max-width: 318px;
+}
+
+.section-label {
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--amber-hot);
+  letter-spacing: 1.5px;
+  margin-bottom: 6px;
+}
+
+.seg-group {
+  display: flex;
+  gap: 5px;
+}
+
+.seg-btn {
+  flex: 1;
+  padding: 7px 5px;
+  background: linear-gradient(180deg, #1b283b, #0f1824);
+  border-top: 2px solid #455e7d;
+  border-left: 2px solid #394f6b;
+  border-right: 2px solid #0b111a;
+  border-bottom: 2px solid #070b12;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.seg-btn.active {
+  background: linear-gradient(180deg, #2d5c85, #173552);
+  border-top-color: #8cf2ff;
+  border-left-color: #3ee6ff;
+  border-right-color: #0e2438;
+  border-bottom-color: #081726;
+  color: #fff;
+  text-shadow: 0 1px 0 #000;
+}
+
+.title-buttons {
+  width: 100%;
+  max-width: 318px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.metal-btn {
+  padding: 11px 14px;
+  background: linear-gradient(180deg, #354b69 0%, #203147 55%, #152133 100%);
+  border-top: 2px solid #8aaad1;
+  border-left: 2px solid #6b89ad;
+  border-right: 2px solid #0f1824;
+  border-bottom: 2px solid #080d14;
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+  cursor: pointer;
+  text-shadow: 0 1px 0 #000;
+  box-shadow: 0 3px 0 #05080d, inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+.metal-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #05080d;
+}
+
+.primary-btn {
+  background: linear-gradient(180deg, #327aa3 0%, #1c4d6e 55%, #12344d 100%);
+  border-top-color: #8cf2ff;
+  border-left-color: #3ee6ff;
+  border-right-color: #0c2638;
+  border-bottom-color: #071926;
+  color: #fff;
+}
+
+.launch-btn {
+  background: linear-gradient(180deg, #e89424 0%, #b55912 55%, #7d3608 100%);
+  border-top-color: #ffea99;
+  border-left-color: #ffb636;
+  border-right-color: #4f1e04;
+  border-bottom-color: #301102;
+  color: #fffbe6;
+}
+
+.danger-btn {
+  background: linear-gradient(180deg, #ad2f38, #69161d);
+  border-top-color: #ff8a92;
+  border-left-color: #e04854;
+  border-right-color: #3b0b0f;
+  border-bottom-color: #240608;
+}
+
+.danger-outline {
+  border-color: #7d3138;
+  color: #ff99a0;
+}
+
+.small-btn {
+  padding: 9px 10px;
+  font-size: 11px;
+}
+
+.title-footer {
+  font-size: 9px;
+  color: var(--muted);
+  letter-spacing: 0.7px;
+}
+
+/* === MERCENARY HANGAR === */
+.hangar-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 7px;
+  border-bottom: 2px solid #2b405c;
+}
+
+.hangar-title {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--amber-hot);
+  letter-spacing: 1.5px;
+  text-shadow: 0 2px 0 #000;
+}
+
+.hangar-sub {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--cyan);
+}
+
+.hangar-cash-box {
+  text-align: right;
+  background: #060c14;
+  border-top: 2px solid #04070c;
+  border-left: 2px solid #04070c;
+  border-right: 2px solid #486587;
+  border-bottom: 2px solid #486587;
+  padding: 3px 8px;
+}
+
+.cash-label {
+  font-size: 8px;
+  color: var(--muted);
+  letter-spacing: 1px;
+}
+
+.hangar-cash {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--green);
+  text-shadow: 0 0 8px rgba(67, 240, 125, 0.35);
+}
+
+.hangar-ship-strip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 7px 0;
+  padding: 6px;
+  background-color: #131e2e;
+  border-top: 2px solid #6885a8;
+  border-left: 2px solid #526c8c;
+  border-right: 2px solid #0d1521;
+  border-bottom: 2px solid #080d14;
+}
+
+.small-preview {
+  width: 108px;
+  height: 81px;
+  border-top: 2px solid #070c14;
+  border-left: 2px solid #070c14;
+  border-right: 2px solid #6683a6;
+  border-bottom: 2px solid #6683a6;
+  box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.75);
+  flex-shrink: 0;
+}
+
+.ship-status-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+}
+
+.stat-chip {
+  background: #070e17;
+  border-top: 1px solid #04070d;
+  border-left: 1px solid #04070d;
+  border-right: 1px solid #3d5675;
+  border-bottom: 1px solid #3d5675;
+  padding: 5px 6px;
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+}
+
+.stat-k {
+  color: var(--muted);
+}
+
+.stat-v {
+  color: #fff;
+  font-weight: 800;
+}
+
+.hangar-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  margin-bottom: 7px;
+}
+
+.tab-btn {
+  padding: 7px 2px;
+  background: linear-gradient(180deg, #1d2b40, #101926);
+  border-top: 2px solid #4c6787;
+  border-left: 2px solid #3d5470;
+  border-right: 2px solid #0c131d;
+  border-bottom: 2px solid #080c14;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.tab-btn.active {
+  background: linear-gradient(180deg, #38506e, #1d2f47);
+  border-top-color: var(--amber-hot);
+  border-left-color: var(--amber);
+  color: var(--amber-hot);
+  text-shadow: 0 1px 0 #000;
+}
+
+.hangar-body {
+  flex: 1;
+  overflow-y: auto;
+  padding-right: 2px;
+  touch-action: pan-y;
+}
+
+/* SECTOR & WAVE SELECTOR */
+.sector-selector {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-bottom: 7px;
+}
+
+.sector-btn {
+  padding: 7px 4px;
+  background: linear-gradient(180deg, #1c2a3d, #101926);
+  border-top: 2px solid #4d698a;
+  border-left: 2px solid #3d5673;
+  border-right: 2px solid #0b111a;
+  border-bottom: 2px solid #070b12;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: pointer;
+}
+
+.sector-btn.active {
+  background: linear-gradient(180deg, #2d5278, #162c45);
+  border-top-color: #8cf2ff;
+  border-left-color: var(--cyan);
+  color: #fff;
+}
+
+.sec-name {
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.sec-sub {
+  font-size: 8px;
+  letter-spacing: 0.8px;
+  color: var(--amber);
+}
+
+.sector-desc {
+  font-size: 10.5px;
+  line-height: 1.35;
+  color: #c2d4e8;
+  background-color: #0e1826;
+  border-top: 2px solid #070c14;
+  border-left: 2px solid #070c14;
+  border-right: 2px solid #3c5473;
+  border-bottom: 2px solid #3c5473;
+  padding: 6px 8px;
+  margin-bottom: 7px;
+}
+
+.wave-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-bottom: 7px;
+}
+
+.wave-tile {
+  padding: 7px 6px;
+  background: linear-gradient(180deg, #1c293b, #101926);
+  border-top: 2px solid #4e698a;
+  border-left: 2px solid #3d5470;
+  border-right: 2px solid #0b111a;
+  border-bottom: 2px solid #070b12;
+  color: var(--text);
+  font-family: var(--font-mono);
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.wave-tile.selected {
+  border-top-color: var(--amber-hot);
+  border-left-color: var(--amber);
+  background: linear-gradient(180deg, #3c4b5e, #1f2b3b);
+}
+
+.wave-tile.cleared {
+  border-top-color: #5eff9c;
+  border-left-color: #36c96e;
+}
+
+.wave-tile.locked {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+.wave-tile-top {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.wave-tile-sub {
+  font-size: 9px;
+  color: var(--muted);
+}
+
+.boss-tag {
+  color: #ff7884;
+  font-size: 9px;
+  font-weight: 800;
+}
+
+.cleared-tag {
+  color: var(--green);
+}
+
+.wave-detail {
+  background-color: #0d1624;
+  border-top: 2px solid #070c14;
+  border-left: 2px solid #070c14;
+  border-right: 2px solid #446082;
+  border-bottom: 2px solid #446082;
+  padding: 8px;
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+/* SHOP CARDS */
+.shop-hint {
+  font-size: 10px;
+  color: var(--cyan);
+  margin-bottom: 6px;
+  padding: 5px 7px;
+  background: rgba(14, 32, 52, 0.72);
+  border-left: 3px solid var(--cyan);
+}
+
+.shop-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-bottom: 8px;
+}
+
+.shop-card {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 7px 8px;
+  background-color: #131e2e;
+  border-top: 2px solid #597496;
+  border-left: 2px solid #465e7d;
+  border-right: 2px solid #0c131d;
+  border-bottom: 2px solid #070b12;
+}
+
+.shop-card.owned {
+  border-top-color: #54bd96;
+  border-left-color: #368f6f;
+  background-color: #0e2129;
+}
+
+.shop-card.equipped {
+  border-top-color: var(--amber-hot);
+  border-left-color: var(--amber);
+}
+
+.shop-icon-wrap {
+  width: 56px;
+  height: 56px;
+  background: #060b12;
+  border-top: 2px solid #04070c;
+  border-left: 2px solid #04070c;
+  border-right: 2px solid #5a789c;
+  border-bottom: 2px solid #5a789c;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.shop-pixel-icon {
+  width: 52px;
+  height: 52px;
+  display: block;
+}
+
+.shop-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.shop-name-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.shop-name {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #fff;
+  text-shadow: 0 1px 0 #000;
+}
+
+.role-badge {
+  font-size: 8px;
+  padding: 1px 4px;
+  font-weight: 800;
+  background: #173352;
+  border: 1px solid #35689e;
+  color: var(--cyan);
+}
+
+.role-badge.ground {
+  background: #422d11;
+  border-color: #9e6c28;
+  color: var(--amber-hot);
+}
+
+.role-badge.both {
+  background: #143d27;
+  border-color: #2f8c58;
+  color: var(--green);
+}
+
+.shop-desc {
+  font-size: 9.5px;
+  color: var(--muted);
+  margin-top: 2px;
+  line-height: 1.3;
+}
+
+.shop-price {
+  font-size: 10px;
+  color: var(--amber-hot);
+  margin-top: 3px;
+  font-weight: 800;
+}
+
+.shop-cta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.shop-btn {
+  padding: 6px 8px;
+  min-width: 64px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 800;
+  border-top: 2px solid #7594b8;
+  border-left: 2px solid #5d7a9c;
+  border-right: 2px solid #0e1724;
+  border-bottom: 2px solid #080d14;
+  background: linear-gradient(180deg, #2a4363, #17273b);
+  color: #fff;
+  cursor: pointer;
+  text-shadow: 0 1px 0 #000;
+}
+
+.shop-btn.buy {
+  background: linear-gradient(180deg, #2b8a57, #164f31);
+  border-top-color: #7affb2;
+  border-left-color: #4be38d;
+  border-right-color: #0b2b19;
+  border-bottom-color: #061a0f;
+}
+
+.shop-btn.sell {
+  background: linear-gradient(180deg, #54242b, #301318);
+  border-top-color: #b55a63;
+  border-left-color: #8f4149;
+  color: #ffb8be;
+}
+
+.shop-btn.equip {
+  background: linear-gradient(180deg, #735318, #422e0b);
+  border-top-color: var(--amber-hot);
+  border-left-color: var(--amber);
+  color: var(--amber-hot);
+}
+
+.shop-btn:disabled {
+  opacity: 0.36;
+  cursor: not-allowed;
+}
+
+.hangar-footer {
+  display: flex;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 2px solid #2b405c;
+}
+
+.hangar-footer .launch-btn {
+  flex: 1;
+}
+
+/* DEBRIEF */
+#screen-debrief {
+  justify-content: center;
+  align-items: center;
+}
+
+.debrief-box {
+  width: 100%;
+  background-color: #131e2e;
+  border-top: 2px solid #7594b8;
+  border-left: 2px solid #597496;
+  border-right: 2px solid #0c131d;
+  border-bottom: 2px solid #070b12;
+  padding: 16px;
+  text-align: center;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.8);
+}
+
+.debrief-title {
+  margin: 4px 0 12px;
+  font-size: 20px;
+  color: var(--amber-hot);
+  text-shadow: 0 2px 0 #000;
+}
+
+.debrief-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 14px;
+  text-align: left;
+  background: #070e17;
+  border-top: 2px solid #04070d;
+  border-left: 2px solid #04070d;
+  border-right: 2px solid #3d5675;
+  border-bottom: 2px solid #3d5675;
+  padding: 10px;
+  font-size: 12px;
+}
+
+.debrief-row {
+  display: flex;
+  justify-content: space-between;
+}
+
+.debrief-row strong {
+  color: var(--amber-hot);
+}
+
+.debrief-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* MODALS */
+.modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(3, 6, 12, 0.86);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  z-index: 20;
+}
+
+.modal-box {
+  width: 100%;
+  background-color: #131e2e;
+  border-top: 2px solid #7fa0c7;
+  border-left: 2px solid #5d7a9c;
+  border-right: 2px solid #0b111a;
+  border-bottom: 2px solid #060a10;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 92%;
+  overflow-y: auto;
+  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.85);
+}
+
+.modal-title {
+  margin: 0;
+  font-size: 15px;
+  color: var(--amber-hot);
+  letter-spacing: 1.2px;
+  text-align: center;
+  text-shadow: 0 2px 0 #000;
+}
+
+.setting-row {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 7px 8px;
+  background: #08101a;
+  border-top: 1px solid #04070d;
+  border-left: 1px solid #04070d;
+  border-right: 1px solid #39506e;
+  border-bottom: 1px solid #39506e;
+}
+
+.setting-name {
+  font-size: 11px;
+  font-weight: 800;
+  color: #fff;
+}
+
+.setting-desc {
+  font-size: 9.5px;
+  color: var(--muted);
+}
+
+.compact-seg .seg-btn {
+  padding: 5px 4px;
+  font-size: 10px;
+}
+
+.modal-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-top: 4px;
+}
+
+.briefing-list {
+  margin: 0;
+  padding-left: 16px;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: #c8daef;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.briefing-list strong {
+  color: var(--amber-hot);
+}
+
+/* === STAR WARS: ROGUE RAPTOR OVERRIDES === */
+:root {
+  --green: #3ee6ff; /* Rebel cyan-gold UI palette (green reserved for Imperial lasers) */
+}
+
+.game-title {
+  letter-spacing: 0.14em;
+  background: linear-gradient(180deg, #fff4c2 0%, #ffb636 52%, #e06d1a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.hangar-tabs {
+  grid-template-columns: repeat(5, 1fr);
+  gap: 3px;
+}
+
+.hangar-tabs .tab-btn {
+  padding: 7px 2px;
+  font-size: 10px;
+  letter-spacing: 0.03em;
+}
+
+.sector-selector.four-acts {
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px;
+}
+
+.sector-selector.four-acts .sector-btn {
+  padding: 6px 3px;
+}
+
+.sector-selector.four-acts .sec-name {
+  font-size: 11px;
+}
+
+.sector-selector.four-acts .sec-sub {
+  font-size: 8.5px;
+}
+
+.wave-grid {
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+}
+
+.wave-tile {
+  padding: 7px 8px;
+}
+
+.wave-tile-sub {
+  font-size: 11px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.snow-tag {
+  font-size: 9px;
+  font-weight: 800;
+  padding: 1px 4px;
+  border-radius: 3px;
+  background: rgba(62, 230, 255, 0.22);
+  color: #7ef2ff;
+  border: 1px solid rgba(62, 230, 255, 0.6);
+}
+
+.ship-card .ship-thumb-wrap {
+  background: radial-gradient(circle at 50% 50%, rgba(255, 175, 65, 0.14), rgba(10, 15, 24, 0.92));
+}
+
+.ship-card.locked-ship {
+  opacity: 0.78;
+  border-color: rgba(120, 140, 165, 0.28);
+}
+
+.ship-stat-bars {
+  display: flex;
+  gap: 10px;
+  margin: 4px 0 3px;
+}
+
+.ship-stat-line {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 9.5px;
+  color: #9cb4cf;
+  letter-spacing: 0.05em;
+}
+
+.stat-pips {
+  display: flex;
+  gap: 2px;
+}
+
+.stat-pip {
+  width: 9px;
+  height: 5px;
+  border-radius: 1px;
+}
+
+.unlock-callout {
+  background: linear-gradient(90deg, rgba(255, 182, 54, 0.16), rgba(255, 110, 42, 0.28), rgba(255, 182, 54, 0.16));
+  border: 1px solid #ffb636;
+  border-radius: 6px;
+  padding: 8px 10px;
+  margin-bottom: 10px;
+  text-align: center;
+  color: #ffe28a;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.boss-hud.scanner-active .boss-bar-track::after {
+  background: linear-gradient(90deg, transparent, rgba(255, 92, 92, 0.45), transparent);
+}
+
+.role-badge.both {
+  background: rgba(62, 230, 255, 0.16);
+  border-color: rgba(62, 230, 255, 0.55);
+  color: #84f2ff;
+}
+
+/* =====================================================================
+   AAA STAR WARS REBEL ALLIANCE TACTICAL COCKPIT & HANGAR UI OVERHAUL
+   ===================================================================== */
+:root {
+  --font-display: 'Orbitron', 'Segoe UI', system-ui, sans-serif;
+  --font-ui: 'Rajdhani', 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'Share Tech Mono', 'Consolas', monospace;
+  --rebel-amber: #ffae34;
+  --rebel-gold: #ffe082;
+  --rebel-crimson: #ff4545;
+  --rebel-cyan: #48dcff;
+  --hull-glass: rgba(9, 15, 25, 0.84);
+}
+
+body {
+  font-family: var(--font-ui);
+}
+
+#app {
+  background:
+    radial-gradient(ellipse at 50% 18%, rgba(28, 52, 86, 0.55) 0%, rgba(7, 11, 20, 0.96) 56%, #020408 100%);
+}
+
+#game-shell {
+  border: 2px solid #526f94;
+  box-shadow:
+    inset 0 0 0 1px rgba(130, 195, 255, 0.18),
+    0 0 0 2px #09101a,
+    0 0 42px rgba(48, 156, 255, 0.14),
+    0 28px 72px rgba(0, 0, 0, 0.96);
+}
+
+/* Rebel Alliance Starbird Crests */
+.rebel-crest {
+  width: 38px;
+  height: 38px;
+  color: var(--rebel-amber);
+  filter: drop-shadow(0 0 10px rgba(255, 165, 42, 0.55));
+  margin: 0 auto 4px;
+  display: block;
+}
+
+.rebel-crest.small-crest {
+  width: 28px;
+  height: 28px;
+  margin: 0;
+  flex-shrink: 0;
+}
+
+.hangar-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Display Typography */
+.game-title {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 32px;
+  letter-spacing: 0.16em;
+  background: linear-gradient(180deg, #fff8dc 0%, #ffc858 46%, #e4721c 88%, #9c3810 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 3px 14px rgba(255, 136, 36, 0.42));
+  margin: 2px 0;
+}
+
+.title-kicker {
+  font-family: var(--font-display);
+  font-size: 9.5px;
+  letter-spacing: 0.22em;
+  color: #7ee2ff;
+  text-shadow: 0 0 10px rgba(72, 220, 255, 0.45);
+}
+
+.game-subtitle {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  color: #ffd788;
+  margin-bottom: 10px;
+}
+
+.hangar-title,
+.debrief-title,
+.modal-title {
+  font-family: var(--font-display);
+  letter-spacing: 0.1em;
+}
+
+.hangar-cash,
+.cash-readout,
+.bar-num,
+.wave-readout,
+.stat-v,
+.shop-price {
+  font-family: var(--font-mono);
+}
+
+/* Holographic Turntable Framing */
+.holo-frame {
+  position: relative;
+  display: inline-block;
+  padding: 3px;
+  border-radius: 6px;
+  background: linear-gradient(135deg, rgba(72, 220, 255, 0.52), rgba(255, 174, 52, 0.45));
+  box-shadow:
+    0 0 22px rgba(72, 220, 255, 0.22),
+    inset 0 0 12px rgba(0, 0, 0, 0.85);
+}
+
+.holo-frame::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border-radius: 4px;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(110, 220, 255, 0.05) 0 1px,
+    transparent 1px 4px
+  );
+}
+
+.holo-frame canvas {
+  border-radius: 4px;
+  border: 1px solid rgba(135, 220, 255, 0.32) !important;
+}
+
+.holo-tag {
+  position: absolute;
+  z-index: 2;
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.12em;
+  padding: 1px 5px;
+  border-radius: 2px;
+  background: rgba(6, 12, 22, 0.82);
+  border: 1px solid rgba(255, 182, 54, 0.55);
+  color: #ffe08a;
+  pointer-events: none;
+}
+
+.holo-tag.tl { top: 7px; left: 7px; }
+.holo-tag.br { bottom: 7px; right: 7px; border-color: rgba(72, 220, 255, 0.55); color: #84eeff; }
+
+/* Chamfered Sleek Star Wars Buttons */
+.metal-btn {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  border-radius: 4px;
+  border: 1px solid rgba(124, 162, 206, 0.55);
+  background: linear-gradient(180deg, rgba(36, 52, 76, 0.94) 0%, rgba(16, 24, 38, 0.96) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(190, 225, 255, 0.25),
+    0 4px 14px rgba(0, 0, 0, 0.55);
+  transition: transform 0.1s ease, filter 0.15s ease, border-color 0.15s ease;
+}
+
+.metal-btn:hover {
+  filter: brightness(1.14);
+  border-color: rgba(155, 215, 255, 0.85);
+}
+
+.metal-btn:active {
+  transform: translateY(1px) scale(0.99);
+}
+
+.metal-btn.primary-btn {
+  background: linear-gradient(180deg, #f3a128 0%, #c96414 55%, #8f390a 100%);
+  border-color: #ffe08a;
+  color: #fffaf0;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 244, 204, 0.65),
+    0 0 18px rgba(255, 148, 36, 0.35),
+    0 5px 16px rgba(0, 0, 0, 0.6);
+}
+
+.metal-btn.launch-btn {
+  background: linear-gradient(180deg, #279cd8 0%, #15629a 58%, #0c3d68 100%);
+  border-color: #8eeeff;
+  color: #f4fdff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+  box-shadow:
+    inset 0 1px 0 rgba(215, 248, 255, 0.55),
+    0 0 18px rgba(62, 212, 255, 0.34),
+    0 5px 16px rgba(0, 0, 0, 0.6);
+}
+
+/* Segmented Controls */
+.seg-group {
+  background: rgba(6, 11, 19, 0.88);
+  border: 1px solid rgba(92, 128, 168, 0.45);
+  border-radius: 5px;
+  padding: 2px;
+}
+
+.seg-btn {
+  font-family: var(--font-display);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  border-radius: 3px;
+}
+
+.seg-btn.active {
+  background: linear-gradient(180deg, rgba(255, 174, 52, 0.34), rgba(210, 102, 22, 0.46));
+  border-color: #ffca62;
+  color: #fff6dc;
+  box-shadow: 0 0 12px rgba(255, 168, 46, 0.3);
+}
+
+/* Hangar Header & Ship Telemetry Strip */
+.hangar-header {
+  background: linear-gradient(180deg, rgba(16, 25, 40, 0.94), rgba(9, 15, 25, 0.92));
+  border: 1px solid rgba(96, 136, 182, 0.45);
+  border-radius: 6px;
+  padding: 8px 10px;
+  box-shadow: inset 0 1px 0 rgba(165, 210, 255, 0.14);
+}
+
+.hangar-cash-box {
+  background: rgba(6, 11, 19, 0.82);
+  border: 1px solid rgba(255, 182, 54, 0.48);
+  border-radius: 5px;
+  padding: 4px 9px;
+}
+
+.hangar-cash {
+  color: #ffe07c;
+  text-shadow: 0 0 10px rgba(255, 194, 68, 0.45);
+}
+
+.hangar-ship-strip {
+  border: 1px solid rgba(92, 134, 180, 0.48);
+  border-radius: 6px;
+  padding: 7px;
+  box-shadow:
+    inset 0 1px 0 rgba(175, 220, 255, 0.12),
+    0 6px 18px rgba(0, 0, 0, 0.45);
+}
+
+.stat-chip {
+  background: rgba(7, 12, 22, 0.84);
+  border: 1px solid rgba(82, 118, 162, 0.42);
+  border-radius: 4px;
+}
+
+.stat-chip.accent-chip {
+  border-color: rgba(255, 178, 56, 0.55);
+  background: linear-gradient(180deg, rgba(44, 30, 14, 0.72), rgba(16, 12, 10, 0.88));
+}
+
+.stat-chip.accent-chip .stat-v {
+  color: #ffd872;
+}
+
+/* Hangar Navigation Tabs */
+.hangar-tabs {
+  background: rgba(6, 11, 19, 0.85);
+  border: 1px solid rgba(84, 120, 162, 0.42);
+  border-radius: 6px;
+  padding: 3px;
+}
+
+.hangar-tabs .tab-btn {
+  font-family: var(--font-display);
+  font-size: 9.2px;
+  font-weight: 700;
+  border-radius: 4px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #8ea8c6;
+  transition: all 0.14s ease;
+}
+
+.hangar-tabs .tab-btn.active {
+  background: linear-gradient(180deg, rgba(64, 184, 245, 0.28), rgba(22, 78, 126, 0.55));
+  border-color: rgba(112, 224, 255, 0.8);
+  color: #eefcff;
+  box-shadow: 0 0 12px rgba(62, 212, 255, 0.26);
+}
+
+/* 4-Act Selector with Clear Counters */
+.sector-selector.four-acts .sector-btn {
+  border-radius: 5px;
+  border: 1px solid rgba(86, 120, 160, 0.42);
+  background: linear-gradient(180deg, rgba(18, 28, 44, 0.9), rgba(10, 16, 26, 0.95));
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+}
+
+.sector-selector.four-acts .sector-btn.active {
+  border-color: #ffbf48;
+  background: linear-gradient(180deg, rgba(255, 168, 46, 0.26), rgba(96, 48, 14, 0.55));
+  box-shadow: 0 0 14px rgba(255, 168, 46, 0.28);
+}
+
+.sec-prog {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: #7da3c8;
+  margin-top: 1px;
+}
+
+.sec-prog.complete {
+  color: #ffd86b;
+}
+
+/* Mission Cards & Recon Briefing Preview */
+.wave-tile {
+  border-radius: 5px;
+  border: 1px solid rgba(82, 118, 160, 0.42);
+  background: linear-gradient(180deg, rgba(17, 27, 43, 0.92), rgba(9, 15, 25, 0.95));
+  transition: border-color 0.14s ease, transform 0.1s ease, box-shadow 0.14s ease;
+}
+
+.wave-tile:not(.locked):hover {
+  border-color: rgba(124, 218, 255, 0.72);
+}
+
+.wave-tile.selected {
+  border-color: #5ee2ff;
+  background: linear-gradient(180deg, rgba(28, 76, 114, 0.85), rgba(12, 30, 50, 0.96));
+  box-shadow: 0 0 14px rgba(72, 216, 255, 0.28);
+}
+
+.wave-detail {
+  border: 1px solid rgba(98, 142, 192, 0.5);
+  border-radius: 6px;
+  padding: 8px;
+}
+
+.mission-brief-row {
+  display: flex;
+  gap: 10px;
+  align-items: stretch;
+}
+
+.mission-recon-thumb {
+  position: relative;
+  width: 74px;
+  min-height: 68px;
+  flex-shrink: 0;
+  border-radius: 4px;
+  border: 1px solid rgba(112, 216, 255, 0.65);
+  box-shadow: inset 0 0 16px rgba(0, 0, 0, 0.55), 0 0 10px rgba(62, 208, 255, 0.18);
+  overflow: hidden;
+  background-color: #08101c;
+}
+
+.mission-recon-thumb::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(0deg, rgba(120, 225, 255, 0.08) 0 1px, transparent 1px 4px),
+    linear-gradient(180deg, rgba(0, 0, 0, 0.12), rgba(0, 0, 0, 0.55));
+}
+
+.recon-tag {
+  position: absolute;
+  bottom: 3px;
+  left: 3px;
+  z-index: 2;
+  font-family: var(--font-mono);
+  font-size: 8px;
+  letter-spacing: 0.1em;
+  padding: 1px 4px;
+  border-radius: 2px;
+  background: rgba(6, 12, 22, 0.85);
+  color: #82ecff;
+  border: 1px solid rgba(88, 216, 255, 0.5);
+}
+
+.mission-brief-text {
+  flex: 1;
+  min-width: 0;
+  font-size: 12px;
+  line-height: 1.3;
+}
+
+.mission-brief-title {
+  font-family: var(--font-display);
+  font-size: 12px;
+  color: #f4f9ff;
+  letter-spacing: 0.04em;
+}
+
+.mission-brief-sub {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: #93b0cf;
+  margin-top: 1px;
+}
+
+/* Weapon & Ship Shop Cards */
+.shop-card {
+  border-radius: 6px;
+  border: 1px solid rgba(86, 122, 166, 0.44);
+  box-shadow:
+    inset 0 1px 0 rgba(175, 218, 255, 0.12),
+    0 4px 12px rgba(0, 0, 0, 0.42);
+  transition: border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.shop-card.owned {
+  border-color: rgba(88, 198, 255, 0.55);
+}
+
+.shop-card.equipped {
+  border-color: #ffbf48;
+  box-shadow:
+    inset 0 0 18px rgba(255, 174, 52, 0.12),
+    0 0 14px rgba(255, 174, 52, 0.24);
+}
+
+.shop-name {
+  font-family: var(--font-display);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+
+.shop-desc {
+  font-family: var(--font-ui);
+  font-size: 12px;
+  line-height: 1.25;
+}
+
+.shop-icon-wrap {
+  border-radius: 5px;
+  border: 1px solid rgba(110, 152, 202, 0.55);
+  box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.75);
+}
+
+.shop-btn {
+  font-family: var(--font-display);
+  font-size: 9.5px;
+  letter-spacing: 0.06em;
+  border-radius: 4px;
+}
+
+/* IN-FLIGHT X-WING TACTICAL COCKPIT HUD */
+.hud-top {
+  background: linear-gradient(180deg, rgba(11, 18, 30, 0.9), rgba(7, 12, 22, 0.82)) !important;
+  backdrop-filter: blur(6px);
+  border: 1px solid rgba(102, 152, 210, 0.52);
+  border-radius: 6px;
+  box-shadow:
+    inset 0 1px 0 rgba(175, 225, 255, 0.2),
+    0 6px 20px rgba(0, 0, 0, 0.65);
+}
+
+.bar-label {
+  font-family: var(--font-display);
+  font-size: 8.5px;
+  letter-spacing: 0.1em;
+  color: #93b7db;
+}
+
+.bar-track {
+  background: rgba(5, 9, 16, 0.92);
+  border: 1px solid rgba(86, 128, 178, 0.5);
+  border-radius: 3px;
+}
+
+.shield-pip {
+  border-radius: 2px;
+  border: 1px solid rgba(82, 140, 198, 0.5);
+}
+
+.shield-pip.active {
+  background: linear-gradient(180deg, #aef6ff, #26b4ff);
+  border-color: #dcfbff;
+  box-shadow: 0 0 8px rgba(62, 222, 255, 0.85);
+}
+
+.boss-hud {
+  background: rgba(16, 8, 10, 0.86);
+  backdrop-filter: blur(5px);
+  border: 1px solid rgba(255, 102, 72, 0.72);
+  border-radius: 5px;
+  box-shadow: 0 0 18px rgba(255, 68, 48, 0.28);
+}
+
+.boss-hud-header {
+  font-family: var(--font-display);
+  font-size: 9.5px;
+  letter-spacing: 0.08em;
+}
+
+.center-banner {
+  background: linear-gradient(90deg, rgba(6, 11, 20, 0.12), rgba(8, 14, 24, 0.92) 18%, rgba(8, 14, 24, 0.92) 82%, rgba(6, 11, 20, 0.12));
+  border-top: 1px solid rgba(255, 182, 54, 0.75);
+  border-bottom: 1px solid rgba(72, 218, 255, 0.65);
+  box-shadow: 0 0 28px rgba(0, 0, 0, 0.75);
+}
+
+.banner-sub {
+  font-family: var(--font-display);
+  letter-spacing: 0.18em;
+  color: #7ee8ff;
+}
+
+.banner-main {
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: #ffe28c;
+  text-shadow: 0 0 14px rgba(255, 174, 52, 0.55);
+}
+
+/* Bottom Tactical Thumb Pods with Hotkey Tags */
+.combat-btn {
+  position: relative;
+  background: linear-gradient(180deg, rgba(16, 25, 40, 0.9), rgba(8, 14, 24, 0.92)) !important;
+  backdrop-filter: blur(6px);
+  border: 1px solid rgba(108, 158, 214, 0.58);
+  border-radius: 7px;
+  box-shadow:
+    inset 0 1px 0 rgba(190, 232, 255, 0.22),
+    0 6px 18px rgba(0, 0, 0, 0.68);
+}
+
+.combat-btn.bomb-btn {
+  border-color: rgba(72, 216, 255, 0.72);
+  box-shadow:
+    inset 0 1px 0 rgba(180, 244, 255, 0.28),
+    0 0 14px rgba(56, 198, 255, 0.22),
+    0 6px 18px rgba(0, 0, 0, 0.68);
+}
+
+.combat-btn-tag {
+  font-family: var(--font-display);
+  font-size: 8px;
+  letter-spacing: 0.08em;
+  align-self: flex-start;
+  padding-left: 2px;
+}
+
+.hotkey-tag {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  font-family: var(--font-mono);
+  font-size: 7.5px;
+  line-height: 1.2;
+  padding: 0px 3px;
+  border-radius: 2px;
+  background: rgba(6, 11, 20, 0.88);
+  border: 1px solid rgba(124, 172, 224, 0.48);
+  color: #a6c9ee;
+}
+
+.icon-btn {
+  border-radius: 5px;
+  border: 1px solid rgba(104, 146, 196, 0.55);
+  background: linear-gradient(180deg, rgba(24, 38, 58, 0.92), rgba(11, 18, 30, 0.95));
+}
+
+/* === V7 STAR WARS TACTICAL EXPANSION STYLES === */
+.overlay.cutscene-hide {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.28s ease;
+}
+
+.hud-meta-top {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 5px;
+}
+
+.combo-badge {
+  font-family: var(--font-display);
+  font-size: 9px;
+  font-weight: 800;
+  padding: 1px 4px;
+  border-radius: 3px;
+  background: rgba(255, 174, 52, 0.25);
+  border: 1px solid #ffd86b;
+  color: #ffe89e;
+  box-shadow: 0 0 8px rgba(255, 182, 54, 0.45);
+}
+
+/* Death Star Targeting Computer Countdown Strip */
+.trench-hud {
+  margin: 5px 10px 0;
+  padding: 4px 9px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(22, 14, 4, 0.88);
+  border: 1px solid rgba(255, 182, 54, 0.8);
+  border-radius: 4px;
+  box-shadow: 0 0 14px rgba(255, 152, 24, 0.3);
+}
+
+.trench-label {
+  font-family: var(--font-display);
+  font-size: 8.5px;
+  letter-spacing: 0.12em;
+  color: #ffb84d;
+}
+
+.trench-dist {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 800;
+  color: #fff2b2;
+  letter-spacing: 0.08em;
+}
+
+.trench-tag {
+  font-family: var(--font-mono);
+  font-size: 8px;
+  color: #ff6e4a;
+}
+
+/* Radio Comlink Chatter Box */
+.comlink-box {
+  margin: 6px 10px auto;
+  max-width: 310px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 9px;
+  background: rgba(8, 16, 28, 0.88);
+  backdrop-filter: blur(5px);
+  border-left: 3px solid #48dcff;
+  border-top: 1px solid rgba(72, 220, 255, 0.45);
+  border-right: 1px solid rgba(72, 220, 255, 0.3);
+  border-bottom: 1px solid rgba(72, 220, 255, 0.3);
+  border-radius: 4px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.65);
+  pointer-events: none;
+}
+
+.comlink-avatar {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+}
+
+.comlink-avatar svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.comlink-body {
+  min-width: 0;
+  flex: 1;
+}
+
+.comlink-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 1px;
+}
+
+.comlink-speaker {
+  font-family: var(--font-display);
+  font-size: 9.5px;
+  font-weight: 800;
+  color: #ffe082;
+  letter-spacing: 0.08em;
+}
+
+.comlink-callsign {
+  font-family: var(--font-mono);
+  font-size: 8px;
+  color: #6fe8ff;
+}
+
+.comlink-line {
+  font-family: var(--font-ui);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.22;
+  color: #e6f2ff;
+}
+
+/* Bottom Tactical Center Console (Power Shunt + Ship Ability + Barrel Roll) */
+.hud-bottom {
+  gap: 6px;
+  align-items: flex-end;
+}
+
+.combat-btn {
+  min-width: 78px !important;
+  padding: 4px 5px !important;
+}
+
+.hud-w-icon {
+  width: 36px !important;
+  height: 36px !important;
+}
+
+.hud-center-console {
+  flex: 1;
+  min-width: 0;
+  max-width: 186px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  pointer-events: auto;
+}
+
+.power-shunt-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3px;
+}
+
+.power-btn {
+  padding: 4px 2px;
+  font-family: var(--font-display);
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  border-radius: 4px;
+  border: 1px solid rgba(102, 146, 194, 0.5);
+  background: rgba(10, 18, 30, 0.88);
+  color: #8eb0d4;
+  cursor: pointer;
+}
+
+.power-btn.active[data-pwr="eng"] {
+  background: rgba(255, 174, 52, 0.32);
+  border-color: #ffca62;
+  color: #fff2c2;
+}
+
+.power-btn.active[data-pwr="wpn"] {
+  background: rgba(255, 68, 56, 0.34);
+  border-color: #ff7a6b;
+  color: #ffe2dc;
+}
+
+.power-btn.active[data-pwr="shd"] {
+  background: rgba(52, 198, 255, 0.32);
+  border-color: #6fe8ff;
+  color: #e6fbff;
+}
+
+.shd-charge-track {
+  height: 3px;
+  background: rgba(8, 16, 28, 0.85);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.shd-charge-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #2298ff, #84f4ff);
+  transition: width 0.12s linear;
+}
+
+.tactical-row {
+  display: grid;
+  grid-template-columns: 1.25fr 0.9fr;
+  gap: 4px;
+}
+
+.tac-btn {
+  position: relative;
+  padding: 7px 4px;
+  border-radius: 5px;
+  border: 1px solid rgba(255, 182, 54, 0.65);
+  background: linear-gradient(180deg, rgba(46, 30, 14, 0.92), rgba(20, 13, 8, 0.95));
+  color: #ffe699;
+  font-family: var(--font-display);
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.65);
+}
+
+.tac-btn.roll-btn {
+  border-color: rgba(72, 218, 255, 0.65);
+  background: linear-gradient(180deg, rgba(16, 38, 58, 0.92), rgba(8, 18, 30, 0.95));
+  color: #b4f4ff;
+}
+
+.tac-btn.cooling {
+  opacity: 0.5;
+}
+
+.tac-key {
+  position: absolute;
+  top: 2px;
+  right: 3px;
+  font-family: var(--font-mono);
+  font-size: 7px;
+  color: rgba(255, 255, 255, 0.65);
+}
+
+/* Hangar Medals, Weapon Tier Badges, Upgrades & Special Ops */
+.medal-stars {
+  color: #ffd86b;
+  font-size: 10px;
+  margin-left: 3px;
+  text-shadow: 0 0 6px rgba(255, 198, 64, 0.5);
+}
+
+.special-ops-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.special-op-btn {
+  padding: 7px 6px !important;
+  font-size: 9.5px !important;
+  border-color: rgba(255, 182, 54, 0.55) !important;
+  color: #ffe28c !important;
+}
+
+.special-op-btn.rush-btn {
+  border-color: rgba(255, 92, 82, 0.62) !important;
+  color: #ffb2aa !important;
+}
+
+.ship-ability-note {
+  font-size: 10.5px;
+  color: #8eeeff;
+  margin-top: 3px;
+  line-height: 1.25;
+}
+
+.tier-badge {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  padding: 0 4px;
+  border-radius: 3px;
+  margin-left: 4px;
+  background: rgba(62, 168, 255, 0.2);
+  border: 1px solid #5ac8ff;
+  color: #a6ecff;
+}
+
+.tier-badge.mk2 {
+  background: rgba(255, 174, 52, 0.22);
+  border-color: #ffbe48;
+  color: #ffe28a;
+}
+
+.tier-badge.mk3 {
+  background: rgba(255, 68, 92, 0.26);
+  border-color: #ff6b82;
+  color: #ffd6de;
+}
+
+.shop-btn.upgrade {
+  background: linear-gradient(180deg, #d67e1c, #8c4408);
+  border-color: #ffd67a;
+  color: #fff8de;
+  font-size: 8.5px;
+}
+
+.debrief-medals {
+  text-align: center;
+  padding: 7px 8px;
+  margin-bottom: 8px;
+  background: rgba(12, 20, 34, 0.85);
+  border: 1px solid rgba(255, 198, 72, 0.55);
+  border-radius: 5px;
+}
+
+.medal-big {
+  font-size: 22px;
+  letter-spacing: 6px;
+  color: #ffd86b;
+  text-shadow: 0 0 12px rgba(255, 186, 48, 0.65);
+}
+
+.medal-sub {
+  font-size: 10px;
+  color: #a8c4e0;
+  margin-top: 2px;
+}
+
+.medal-bonus {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: #6fe8ff;
+  margin-top: 3px;
+}

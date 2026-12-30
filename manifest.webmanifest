@@ -1,0 +1,9 @@
+{
+  "name": "Star Wars: Rogue Raptor",
+  "short_name": "Rogue Raptor",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#070b12",
+  "theme_color": "#0b1018",
+  "orientation": "portrait"
+}
