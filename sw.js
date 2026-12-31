@@ -1,5 +1,5 @@
 // Lightweight cache-first service worker for Star Wars: Rogue Raptor
-const CACHE_NAME = 'sw-rogue-raptor-v8';
+const CACHE_NAME = 'sw-rogue-raptor-v9';
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();

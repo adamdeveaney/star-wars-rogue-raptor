@@ -1,877 +1,1215 @@
-// Deterministic lore-accurate ground/orbital placements aligned to every mission map!
+// Deterministic Pixel-Locked Ground Hardpoint & Orbital Placements (Synced to 4200px Non-Repeating Maps!)
 export const MAP_LAYOUTS = {
   "ferrix_docks": [
     {
-      "scrollDist": 560.0,
-      "x": 62.5,
+      "scrollDist": 74,
+      "mapY": 3040,
+      "x": 58,
+      "type": "tx225_tank"
+    },
+    {
+      "scrollDist": 162,
+      "mapY": 2865,
+      "x": 212,
+      "type": "aa_emplacement"
+    },
+    {
+      "scrollDist": 249,
+      "mapY": 2690,
+      "x": 86,
+      "type": "fuel_depot"
+    },
+    {
+      "scrollDist": 336,
+      "mapY": 2515,
+      "x": 184,
       "type": "comm_array"
     },
     {
-      "scrollDist": 620.0,
-      "x": 135.0,
-      "type": "tx225_tank"
+      "scrollDist": 424,
+      "mapY": 2340,
+      "x": 52,
+      "type": "turbolaser_tower"
     },
     {
-      "scrollDist": 710.0,
-      "x": 207.5,
-      "type": "fuel_depot"
-    },
-    {
-      "scrollDist": 800.0,
-      "x": 72.5,
+      "scrollDist": 424,
+      "mapY": 2340,
+      "x": 218,
       "type": "aa_emplacement"
     },
     {
-      "scrollDist": 890.0,
-      "x": 135.0,
+      "scrollDist": 512,
+      "mapY": 2165,
+      "x": 218,
       "type": "tx225_tank"
     },
     {
-      "scrollDist": 980.0,
-      "x": 202.5,
+      "scrollDist": 599,
+      "mapY": 1990,
+      "x": 58,
       "type": "aa_emplacement"
     },
     {
-      "scrollDist": 1070.0,
-      "x": 65.0,
+      "scrollDist": 686,
+      "mapY": 1815,
+      "x": 212,
       "type": "fuel_depot"
     },
     {
-      "scrollDist": 1160.0,
-      "x": 135.0,
-      "type": "tx225_tank"
-    },
-    {
-      "scrollDist": 1250.0,
-      "x": 207.5,
+      "scrollDist": 774,
+      "mapY": 1640,
+      "x": 86,
       "type": "comm_array"
     },
     {
-      "scrollDist": 1340.0,
-      "x": 75.0,
+      "scrollDist": 862,
+      "mapY": 1465,
+      "x": 184,
+      "type": "turbolaser_tower"
+    },
+    {
+      "scrollDist": 862,
+      "mapY": 1465,
+      "x": 86,
       "type": "aa_emplacement"
     },
     {
-      "scrollDist": 1430.0,
-      "x": 195.0,
-      "type": "fuel_depot"
-    },
-    {
-      "scrollDist": 1520.0,
-      "x": 135.0,
+      "scrollDist": 949,
+      "mapY": 1290,
+      "x": 52,
       "type": "tx225_tank"
     },
     {
-      "scrollDist": 1610.0,
-      "x": 70.0,
+      "scrollDist": 1036,
+      "mapY": 1115,
+      "x": 218,
       "type": "aa_emplacement"
     },
     {
-      "scrollDist": 1690.0,
-      "x": 200.0,
-      "type": "aa_emplacement"
+      "scrollDist": 1124,
+      "mapY": 940,
+      "x": 58,
+      "type": "fuel_depot"
+    },
+    {
+      "scrollDist": 1124,
+      "mapY": 940,
+      "x": 212,
+      "type": "turbolaser_tower"
+    },
+    {
+      "scrollDist": 1212,
+      "mapY": 765,
+      "x": 212,
+      "type": "comm_array"
     }
   ],
   "aldhani_dam": [
     {
-      "scrollDist": 540.0,
-      "x": 55.0,
-      "type": "comm_array"
-    },
-    {
-      "scrollDist": 630.0,
-      "x": 210.0,
-      "type": "aa_emplacement"
-    },
-    {
-      "scrollDist": 730.0,
-      "x": 65.0,
-      "type": "fuel_depot"
-    },
-    {
-      "scrollDist": 830.0,
-      "x": 202.5,
+      "scrollDist": 74,
+      "mapY": 3040,
+      "x": 58,
       "type": "at_st"
     },
     {
-      "scrollDist": 940.0,
-      "x": 60.0,
+      "scrollDist": 162,
+      "mapY": 2865,
+      "x": 212,
       "type": "aa_emplacement"
     },
     {
-      "scrollDist": 1040.0,
-      "x": 212.5,
+      "scrollDist": 249,
+      "mapY": 2690,
+      "x": 86,
       "type": "fuel_depot"
     },
     {
-      "scrollDist": 1140.0,
-      "x": 67.5,
-      "type": "at_st"
-    },
-    {
-      "scrollDist": 1230.0,
-      "x": 200.0,
-      "type": "aa_emplacement"
-    },
-    {
-      "scrollDist": 1330.0,
-      "x": 60.0,
+      "scrollDist": 336,
+      "mapY": 2515,
+      "x": 184,
       "type": "comm_array"
     },
     {
-      "scrollDist": 1430.0,
-      "x": 210.0,
+      "scrollDist": 424,
+      "mapY": 2340,
+      "x": 52,
+      "type": "shield_bunker"
+    },
+    {
+      "scrollDist": 424,
+      "mapY": 2340,
+      "x": 218,
       "type": "aa_emplacement"
     },
     {
-      "scrollDist": 1550.0,
-      "x": 65.0,
+      "scrollDist": 512,
+      "mapY": 2165,
+      "x": 218,
+      "type": "at_st"
+    },
+    {
+      "scrollDist": 599,
+      "mapY": 1990,
+      "x": 58,
       "type": "aa_emplacement"
     },
     {
-      "scrollDist": 1550.0,
-      "x": 205.0,
-      "type": "aa_emplacement"
-    },
-    {
-      "scrollDist": 1680.0,
-      "x": 82.5,
+      "scrollDist": 686,
+      "mapY": 1815,
+      "x": 212,
       "type": "fuel_depot"
     },
     {
-      "scrollDist": 1680.0,
-      "x": 187.5,
+      "scrollDist": 774,
+      "mapY": 1640,
+      "x": 86,
+      "type": "comm_array"
+    },
+    {
+      "scrollDist": 862,
+      "mapY": 1465,
+      "x": 184,
+      "type": "shield_bunker"
+    },
+    {
+      "scrollDist": 862,
+      "mapY": 1465,
+      "x": 86,
+      "type": "aa_emplacement"
+    },
+    {
+      "scrollDist": 949,
+      "mapY": 1290,
+      "x": 52,
+      "type": "at_st"
+    },
+    {
+      "scrollDist": 1036,
+      "mapY": 1115,
+      "x": 218,
+      "type": "aa_emplacement"
+    },
+    {
+      "scrollDist": 1124,
+      "mapY": 940,
+      "x": 58,
       "type": "fuel_depot"
+    },
+    {
+      "scrollDist": 1124,
+      "mapY": 940,
+      "x": 212,
+      "type": "shield_bunker"
+    },
+    {
+      "scrollDist": 1212,
+      "mapY": 765,
+      "x": 212,
+      "type": "comm_array"
     }
   ],
   "lothal_city": [
     {
-      "scrollDist": 530.0,
-      "x": 135.0,
-      "type": "tx225_tank"
-    },
-    {
-      "scrollDist": 610.0,
-      "x": 70.0,
-      "type": "comm_array"
-    },
-    {
-      "scrollDist": 700.0,
-      "x": 200.0,
-      "type": "fuel_depot"
-    },
-    {
-      "scrollDist": 800.0,
-      "x": 135.0,
+      "scrollDist": 74,
+      "mapY": 3040,
+      "x": 58,
       "type": "at_st"
     },
     {
-      "scrollDist": 900.0,
-      "x": 72.5,
-      "type": "aa_emplacement"
-    },
-    {
-      "scrollDist": 1000.0,
-      "x": 197.5,
-      "type": "shield_bunker"
-    },
-    {
-      "scrollDist": 1100.0,
-      "x": 135.0,
+      "scrollDist": 162,
+      "mapY": 2865,
+      "x": 212,
       "type": "tx225_tank"
     },
     {
-      "scrollDist": 1190.0,
-      "x": 72.5,
+      "scrollDist": 249,
+      "mapY": 2690,
+      "x": 86,
+      "type": "shield_bunker"
+    },
+    {
+      "scrollDist": 336,
+      "mapY": 2515,
+      "x": 184,
       "type": "fuel_depot"
     },
     {
-      "scrollDist": 1280.0,
-      "x": 197.5,
-      "type": "fuel_depot"
+      "scrollDist": 424,
+      "mapY": 2340,
+      "x": 52,
+      "type": "turbolaser_tower"
     },
     {
-      "scrollDist": 1370.0,
-      "x": 135.0,
+      "scrollDist": 424,
+      "mapY": 2340,
+      "x": 218,
+      "type": "tx225_tank"
+    },
+    {
+      "scrollDist": 512,
+      "mapY": 2165,
+      "x": 218,
       "type": "at_st"
     },
     {
-      "scrollDist": 1460.0,
-      "x": 72.5,
-      "type": "shield_bunker"
-    },
-    {
-      "scrollDist": 1540.0,
-      "x": 197.5,
-      "type": "shield_bunker"
-    },
-    {
-      "scrollDist": 1640.0,
-      "x": 135.0,
+      "scrollDist": 599,
+      "mapY": 1990,
+      "x": 58,
       "type": "tx225_tank"
     },
     {
-      "scrollDist": 1730.0,
-      "x": 70.0,
-      "type": "aa_emplacement"
+      "scrollDist": 686,
+      "mapY": 1815,
+      "x": 212,
+      "type": "shield_bunker"
     },
     {
-      "scrollDist": 1730.0,
-      "x": 200.0,
-      "type": "aa_emplacement"
+      "scrollDist": 774,
+      "mapY": 1640,
+      "x": 86,
+      "type": "fuel_depot"
+    },
+    {
+      "scrollDist": 862,
+      "mapY": 1465,
+      "x": 184,
+      "type": "turbolaser_tower"
+    },
+    {
+      "scrollDist": 862,
+      "mapY": 1465,
+      "x": 86,
+      "type": "tx225_tank"
+    },
+    {
+      "scrollDist": 949,
+      "mapY": 1290,
+      "x": 52,
+      "type": "at_st"
+    },
+    {
+      "scrollDist": 1036,
+      "mapY": 1115,
+      "x": 218,
+      "type": "tx225_tank"
+    },
+    {
+      "scrollDist": 1124,
+      "mapY": 940,
+      "x": 58,
+      "type": "shield_bunker"
+    },
+    {
+      "scrollDist": 1124,
+      "mapY": 940,
+      "x": 212,
+      "type": "turbolaser_tower"
+    },
+    {
+      "scrollDist": 1212,
+      "mapY": 765,
+      "x": 212,
+      "type": "fuel_depot"
     }
   ],
   "scarif_beach": [
     {
-      "scrollDist": 560.0,
-      "x": 135.0,
-      "type": "turbolaser_tower"
-    },
-    {
-      "scrollDist": 660.0,
-      "x": 75.0,
-      "type": "fuel_depot"
-    },
-    {
-      "scrollDist": 750.0,
-      "x": 195.0,
-      "type": "turbolaser_tower"
-    },
-    {
-      "scrollDist": 850.0,
-      "x": 135.0,
-      "type": "tx225_tank"
-    },
-    {
-      "scrollDist": 950.0,
-      "x": 72.5,
-      "type": "turbolaser_tower"
-    },
-    {
-      "scrollDist": 1050.0,
-      "x": 197.5,
-      "type": "fuel_depot"
-    },
-    {
-      "scrollDist": 1140.0,
-      "x": 135.0,
+      "scrollDist": 74,
+      "mapY": 3040,
+      "x": 58,
       "type": "at_st"
     },
     {
-      "scrollDist": 1230.0,
-      "x": 72.5,
-      "type": "fuel_depot"
-    },
-    {
-      "scrollDist": 1320.0,
-      "x": 197.5,
-      "type": "turbolaser_tower"
-    },
-    {
-      "scrollDist": 1410.0,
-      "x": 135.0,
+      "scrollDist": 162,
+      "mapY": 2865,
+      "x": 212,
       "type": "tx225_tank"
     },
     {
-      "scrollDist": 1510.0,
-      "x": 72.5,
+      "scrollDist": 249,
+      "mapY": 2690,
+      "x": 86,
       "type": "turbolaser_tower"
     },
     {
-      "scrollDist": 1510.0,
-      "x": 197.5,
-      "type": "turbolaser_tower"
+      "scrollDist": 336,
+      "mapY": 2515,
+      "x": 184,
+      "type": "fuel_depot"
     },
     {
-      "scrollDist": 1640.0,
-      "x": 135.0,
+      "scrollDist": 424,
+      "mapY": 2340,
+      "x": 52,
+      "type": "aa_emplacement"
+    },
+    {
+      "scrollDist": 424,
+      "mapY": 2340,
+      "x": 218,
+      "type": "tx225_tank"
+    },
+    {
+      "scrollDist": 512,
+      "mapY": 2165,
+      "x": 218,
       "type": "at_st"
     },
     {
-      "scrollDist": 1750.0,
-      "x": 75.0,
+      "scrollDist": 599,
+      "mapY": 1990,
+      "x": 58,
+      "type": "tx225_tank"
+    },
+    {
+      "scrollDist": 686,
+      "mapY": 1815,
+      "x": 212,
       "type": "turbolaser_tower"
     },
     {
-      "scrollDist": 1750.0,
-      "x": 195.0,
+      "scrollDist": 774,
+      "mapY": 1640,
+      "x": 86,
+      "type": "fuel_depot"
+    },
+    {
+      "scrollDist": 862,
+      "mapY": 1465,
+      "x": 184,
+      "type": "aa_emplacement"
+    },
+    {
+      "scrollDist": 862,
+      "mapY": 1465,
+      "x": 86,
+      "type": "tx225_tank"
+    },
+    {
+      "scrollDist": 949,
+      "mapY": 1290,
+      "x": 52,
+      "type": "at_st"
+    },
+    {
+      "scrollDist": 1036,
+      "mapY": 1115,
+      "x": 218,
+      "type": "tx225_tank"
+    },
+    {
+      "scrollDist": 1124,
+      "mapY": 940,
+      "x": 58,
       "type": "turbolaser_tower"
+    },
+    {
+      "scrollDist": 1124,
+      "mapY": 940,
+      "x": 212,
+      "type": "aa_emplacement"
+    },
+    {
+      "scrollDist": 1212,
+      "mapY": 765,
+      "x": 212,
+      "type": "fuel_depot"
     }
   ],
   "death_star_trench": [
     {
-      "scrollDist": 530.0,
-      "x": 60.0,
+      "scrollDist": 74,
+      "mapY": 3040,
+      "x": 52,
       "type": "turbolaser_tower"
     },
     {
-      "scrollDist": 550.0,
-      "x": 210.0,
-      "type": "turbolaser_tower"
-    },
-    {
-      "scrollDist": 640.0,
-      "x": 135.0,
-      "type": "reactor_node"
-    },
-    {
-      "scrollDist": 730.0,
-      "x": 70.0,
+      "scrollDist": 162,
+      "mapY": 2865,
+      "x": 218,
       "type": "aa_emplacement"
     },
     {
-      "scrollDist": 750.0,
-      "x": 200.0,
-      "type": "turbolaser_tower"
-    },
-    {
-      "scrollDist": 900.0,
-      "x": 40.0,
-      "type": "turbolaser_tower"
-    },
-    {
-      "scrollDist": 900.0,
-      "x": 230.0,
-      "type": "turbolaser_tower"
-    },
-    {
-      "scrollDist": 1010.0,
-      "x": 135.0,
+      "scrollDist": 249,
+      "mapY": 2690,
+      "x": 52,
       "type": "reactor_node"
     },
     {
-      "scrollDist": 1120.0,
-      "x": 41.0,
+      "scrollDist": 336,
+      "mapY": 2515,
+      "x": 218,
       "type": "turbolaser_tower"
     },
     {
-      "scrollDist": 1140.0,
-      "x": 229.0,
+      "scrollDist": 424,
+      "mapY": 2340,
+      "x": 52,
       "type": "aa_emplacement"
     },
     {
-      "scrollDist": 1250.0,
-      "x": 135.0,
-      "type": "turbolaser_tower"
-    },
-    {
-      "scrollDist": 1360.0,
-      "x": 40.0,
-      "type": "turbolaser_tower"
-    },
-    {
-      "scrollDist": 1360.0,
-      "x": 230.0,
-      "type": "turbolaser_tower"
-    },
-    {
-      "scrollDist": 1480.0,
-      "x": 135.0,
+      "scrollDist": 512,
+      "mapY": 2165,
+      "x": 218,
       "type": "reactor_node"
     },
     {
-      "scrollDist": 1600.0,
-      "x": 41.0,
+      "scrollDist": 599,
+      "mapY": 1990,
+      "x": 52,
       "type": "turbolaser_tower"
     },
     {
-      "scrollDist": 1600.0,
-      "x": 229.0,
+      "scrollDist": 686,
+      "mapY": 1815,
+      "x": 218,
+      "type": "aa_emplacement"
+    },
+    {
+      "scrollDist": 774,
+      "mapY": 1640,
+      "x": 52,
+      "type": "reactor_node"
+    },
+    {
+      "scrollDist": 862,
+      "mapY": 1465,
+      "x": 218,
       "type": "turbolaser_tower"
     },
     {
-      "scrollDist": 1720.0,
-      "x": 135.0,
+      "scrollDist": 949,
+      "mapY": 1290,
+      "x": 52,
+      "type": "aa_emplacement"
+    },
+    {
+      "scrollDist": 1036,
+      "mapY": 1115,
+      "x": 218,
+      "type": "reactor_node"
+    },
+    {
+      "scrollDist": 1124,
+      "mapY": 940,
+      "x": 52,
       "type": "turbolaser_tower"
+    },
+    {
+      "scrollDist": 1212,
+      "mapY": 765,
+      "x": 218,
+      "type": "aa_emplacement"
     }
   ],
   "yavin_jungle": [
     {
-      "scrollDist": 550.0,
-      "x": 72.5,
-      "type": "comm_array"
-    },
-    {
-      "scrollDist": 640.0,
-      "x": 190.0,
+      "scrollDist": 74,
+      "mapY": 3040,
+      "x": 58,
       "type": "at_st"
     },
     {
-      "scrollDist": 750.0,
-      "x": 72.5,
-      "type": "shield_bunker"
-    },
-    {
-      "scrollDist": 870.0,
-      "x": 195.0,
+      "scrollDist": 162,
+      "mapY": 2865,
+      "x": 212,
       "type": "tx225_tank"
     },
     {
-      "scrollDist": 990.0,
-      "x": 195.0,
+      "scrollDist": 249,
+      "mapY": 2690,
+      "x": 86,
       "type": "shield_bunker"
     },
     {
-      "scrollDist": 1090.0,
-      "x": 80.0,
-      "type": "at_st"
-    },
-    {
-      "scrollDist": 1200.0,
-      "x": 195.0,
+      "scrollDist": 336,
+      "mapY": 2515,
+      "x": 184,
       "type": "comm_array"
     },
     {
-      "scrollDist": 1330.0,
-      "x": 75.0,
-      "type": "shield_bunker"
+      "scrollDist": 424,
+      "mapY": 2340,
+      "x": 52,
+      "type": "aa_emplacement"
     },
     {
-      "scrollDist": 1440.0,
-      "x": 185.0,
+      "scrollDist": 424,
+      "mapY": 2340,
+      "x": 218,
       "type": "tx225_tank"
     },
     {
-      "scrollDist": 1550.0,
-      "x": 135.0,
+      "scrollDist": 512,
+      "mapY": 2165,
+      "x": 218,
       "type": "at_st"
     },
     {
-      "scrollDist": 1660.0,
-      "x": 82.5,
+      "scrollDist": 599,
+      "mapY": 1990,
+      "x": 58,
+      "type": "tx225_tank"
+    },
+    {
+      "scrollDist": 686,
+      "mapY": 1815,
+      "x": 212,
       "type": "shield_bunker"
     },
     {
-      "scrollDist": 1660.0,
-      "x": 187.5,
+      "scrollDist": 774,
+      "mapY": 1640,
+      "x": 86,
+      "type": "comm_array"
+    },
+    {
+      "scrollDist": 862,
+      "mapY": 1465,
+      "x": 184,
+      "type": "aa_emplacement"
+    },
+    {
+      "scrollDist": 862,
+      "mapY": 1465,
+      "x": 86,
+      "type": "tx225_tank"
+    },
+    {
+      "scrollDist": 949,
+      "mapY": 1290,
+      "x": 52,
+      "type": "at_st"
+    },
+    {
+      "scrollDist": 1036,
+      "mapY": 1115,
+      "x": 218,
+      "type": "tx225_tank"
+    },
+    {
+      "scrollDist": 1124,
+      "mapY": 940,
+      "x": 58,
       "type": "shield_bunker"
     },
     {
-      "scrollDist": 1730.0,
-      "x": 135.0,
+      "scrollDist": 1124,
+      "mapY": 940,
+      "x": 212,
+      "type": "aa_emplacement"
+    },
+    {
+      "scrollDist": 1212,
+      "mapY": 765,
+      "x": 212,
       "type": "comm_array"
     }
   ],
   "hoth_surface": [
     {
-      "scrollDist": 540.0,
-      "x": 72.5,
+      "scrollDist": 74,
+      "mapY": 3040,
+      "x": 58,
       "type": "at_st"
     },
     {
-      "scrollDist": 610.0,
-      "x": 197.5,
-      "type": "aa_emplacement"
-    },
-    {
-      "scrollDist": 710.0,
-      "x": 135.0,
+      "scrollDist": 162,
+      "mapY": 2865,
+      "x": 212,
       "type": "at_at"
     },
     {
-      "scrollDist": 820.0,
-      "x": 65.0,
+      "scrollDist": 249,
+      "mapY": 2690,
+      "x": 86,
+      "type": "aa_emplacement"
+    },
+    {
+      "scrollDist": 336,
+      "mapY": 2515,
+      "x": 184,
       "type": "shield_bunker"
     },
     {
-      "scrollDist": 920.0,
-      "x": 202.5,
+      "scrollDist": 424,
+      "mapY": 2340,
+      "x": 52,
+      "type": "turbolaser_tower"
+    },
+    {
+      "scrollDist": 424,
+      "mapY": 2340,
+      "x": 218,
+      "type": "at_at"
+    },
+    {
+      "scrollDist": 512,
+      "mapY": 2165,
+      "x": 218,
       "type": "at_st"
     },
     {
-      "scrollDist": 1020.0,
-      "x": 105.0,
+      "scrollDist": 599,
+      "mapY": 1990,
+      "x": 58,
       "type": "at_at"
     },
     {
-      "scrollDist": 1120.0,
-      "x": 195.0,
+      "scrollDist": 686,
+      "mapY": 1815,
+      "x": 212,
       "type": "aa_emplacement"
     },
     {
-      "scrollDist": 1210.0,
-      "x": 75.0,
+      "scrollDist": 774,
+      "mapY": 1640,
+      "x": 86,
+      "type": "shield_bunker"
+    },
+    {
+      "scrollDist": 862,
+      "mapY": 1465,
+      "x": 184,
+      "type": "turbolaser_tower"
+    },
+    {
+      "scrollDist": 862,
+      "mapY": 1465,
+      "x": 86,
+      "type": "at_at"
+    },
+    {
+      "scrollDist": 949,
+      "mapY": 1290,
+      "x": 52,
       "type": "at_st"
     },
     {
-      "scrollDist": 1310.0,
-      "x": 170.0,
+      "scrollDist": 1036,
+      "mapY": 1115,
+      "x": 218,
       "type": "at_at"
     },
     {
-      "scrollDist": 1410.0,
-      "x": 70.0,
-      "type": "shield_bunker"
-    },
-    {
-      "scrollDist": 1500.0,
-      "x": 200.0,
-      "type": "shield_bunker"
-    },
-    {
-      "scrollDist": 1600.0,
-      "x": 135.0,
-      "type": "at_at"
-    },
-    {
-      "scrollDist": 1690.0,
-      "x": 80.0,
+      "scrollDist": 1124,
+      "mapY": 940,
+      "x": 58,
       "type": "aa_emplacement"
     },
     {
-      "scrollDist": 1690.0,
-      "x": 190.0,
-      "type": "aa_emplacement"
+      "scrollDist": 1124,
+      "mapY": 940,
+      "x": 212,
+      "type": "turbolaser_tower"
+    },
+    {
+      "scrollDist": 1212,
+      "mapY": 765,
+      "x": 212,
+      "type": "shield_bunker"
     }
   ],
   "bespin_clouds": [
     {
-      "scrollDist": 560.0,
-      "x": 77.5,
+      "scrollDist": 74,
+      "mapY": 3040,
+      "x": 58,
       "type": "turbolaser_tower"
     },
     {
-      "scrollDist": 670.0,
-      "x": 192.5,
+      "scrollDist": 162,
+      "mapY": 2865,
+      "x": 212,
       "type": "fuel_depot"
     },
     {
-      "scrollDist": 790.0,
-      "x": 135.0,
+      "scrollDist": 249,
+      "mapY": 2690,
+      "x": 86,
       "type": "comm_array"
     },
     {
-      "scrollDist": 910.0,
-      "x": 70.0,
+      "scrollDist": 336,
+      "mapY": 2515,
+      "x": 184,
       "type": "aa_emplacement"
     },
     {
-      "scrollDist": 1020.0,
-      "x": 197.5,
+      "scrollDist": 424,
+      "mapY": 2340,
+      "x": 52,
       "type": "turbolaser_tower"
     },
     {
-      "scrollDist": 1140.0,
-      "x": 132.5,
-      "type": "fuel_depot"
-    },
-    {
-      "scrollDist": 1260.0,
-      "x": 72.5,
-      "type": "turbolaser_tower"
-    },
-    {
-      "scrollDist": 1370.0,
-      "x": 197.5,
-      "type": "aa_emplacement"
-    },
-    {
-      "scrollDist": 1490.0,
-      "x": 135.0,
-      "type": "turbolaser_tower"
-    },
-    {
-      "scrollDist": 1610.0,
-      "x": 75.0,
-      "type": "fuel_depot"
-    },
-    {
-      "scrollDist": 1610.0,
-      "x": 195.0,
-      "type": "turbolaser_tower"
-    },
-    {
-      "scrollDist": 1730.0,
-      "x": 135.0,
+      "scrollDist": 424,
+      "mapY": 2340,
+      "x": 218,
       "type": "comm_array"
+    },
+    {
+      "scrollDist": 512,
+      "mapY": 2165,
+      "x": 218,
+      "type": "fuel_depot"
+    },
+    {
+      "scrollDist": 599,
+      "mapY": 1990,
+      "x": 58,
+      "type": "comm_array"
+    },
+    {
+      "scrollDist": 686,
+      "mapY": 1815,
+      "x": 212,
+      "type": "aa_emplacement"
+    },
+    {
+      "scrollDist": 774,
+      "mapY": 1640,
+      "x": 86,
+      "type": "turbolaser_tower"
+    },
+    {
+      "scrollDist": 862,
+      "mapY": 1465,
+      "x": 184,
+      "type": "fuel_depot"
+    },
+    {
+      "scrollDist": 862,
+      "mapY": 1465,
+      "x": 86,
+      "type": "aa_emplacement"
+    },
+    {
+      "scrollDist": 949,
+      "mapY": 1290,
+      "x": 52,
+      "type": "comm_array"
+    },
+    {
+      "scrollDist": 1036,
+      "mapY": 1115,
+      "x": 218,
+      "type": "aa_emplacement"
+    },
+    {
+      "scrollDist": 1124,
+      "mapY": 940,
+      "x": 58,
+      "type": "turbolaser_tower"
+    },
+    {
+      "scrollDist": 1124,
+      "mapY": 940,
+      "x": 212,
+      "type": "comm_array"
+    },
+    {
+      "scrollDist": 1212,
+      "mapY": 765,
+      "x": 212,
+      "type": "fuel_depot"
     }
   ],
   "sullust_lava": [
     {
-      "scrollDist": 560.0,
-      "x": 72.5,
+      "scrollDist": 74,
+      "mapY": 3040,
+      "x": 58,
       "type": "turbolaser_tower"
     },
     {
-      "scrollDist": 560.0,
-      "x": 197.5,
-      "type": "fuel_depot"
+      "scrollDist": 162,
+      "mapY": 2865,
+      "x": 212,
+      "type": "shield_bunker"
     },
     {
-      "scrollDist": 760.0,
-      "x": 135.0,
+      "scrollDist": 249,
+      "mapY": 2690,
+      "x": 86,
       "type": "tx225_tank"
     },
     {
-      "scrollDist": 760.0,
-      "x": 60.0,
-      "type": "shield_bunker"
-    },
-    {
-      "scrollDist": 960.0,
-      "x": 77.5,
+      "scrollDist": 336,
+      "mapY": 2515,
+      "x": 184,
       "type": "fuel_depot"
     },
     {
-      "scrollDist": 960.0,
-      "x": 192.5,
+      "scrollDist": 424,
+      "mapY": 2340,
+      "x": 52,
       "type": "turbolaser_tower"
     },
     {
-      "scrollDist": 1160.0,
-      "x": 135.0,
-      "type": "shield_bunker"
-    },
-    {
-      "scrollDist": 1160.0,
-      "x": 207.5,
-      "type": "turbolaser_tower"
-    },
-    {
-      "scrollDist": 1360.0,
-      "x": 70.0,
-      "type": "turbolaser_tower"
-    },
-    {
-      "scrollDist": 1360.0,
-      "x": 197.5,
-      "type": "fuel_depot"
-    },
-    {
-      "scrollDist": 1560.0,
-      "x": 135.0,
+      "scrollDist": 424,
+      "mapY": 2340,
+      "x": 218,
       "type": "tx225_tank"
     },
     {
-      "scrollDist": 1560.0,
-      "x": 65.0,
+      "scrollDist": 512,
+      "mapY": 2165,
+      "x": 218,
       "type": "shield_bunker"
     },
     {
-      "scrollDist": 1730.0,
-      "x": 80.0,
+      "scrollDist": 599,
+      "mapY": 1990,
+      "x": 58,
+      "type": "tx225_tank"
+    },
+    {
+      "scrollDist": 686,
+      "mapY": 1815,
+      "x": 212,
+      "type": "fuel_depot"
+    },
+    {
+      "scrollDist": 774,
+      "mapY": 1640,
+      "x": 86,
       "type": "turbolaser_tower"
     },
     {
-      "scrollDist": 1730.0,
-      "x": 190.0,
+      "scrollDist": 862,
+      "mapY": 1465,
+      "x": 184,
+      "type": "shield_bunker"
+    },
+    {
+      "scrollDist": 862,
+      "mapY": 1465,
+      "x": 86,
+      "type": "fuel_depot"
+    },
+    {
+      "scrollDist": 949,
+      "mapY": 1290,
+      "x": 52,
+      "type": "tx225_tank"
+    },
+    {
+      "scrollDist": 1036,
+      "mapY": 1115,
+      "x": 218,
+      "type": "fuel_depot"
+    },
+    {
+      "scrollDist": 1124,
+      "mapY": 940,
+      "x": 58,
       "type": "turbolaser_tower"
+    },
+    {
+      "scrollDist": 1124,
+      "mapY": 940,
+      "x": 212,
+      "type": "tx225_tank"
+    },
+    {
+      "scrollDist": 1212,
+      "mapY": 765,
+      "x": 212,
+      "type": "shield_bunker"
     }
   ],
   "ds2_superstructure": [
     {
-      "scrollDist": 540.0,
-      "x": 70.0,
+      "scrollDist": 74,
+      "mapY": 3040,
+      "x": 52,
       "type": "turbolaser_tower"
     },
     {
-      "scrollDist": 560.0,
-      "x": 200.0,
-      "type": "turbolaser_tower"
-    },
-    {
-      "scrollDist": 660.0,
-      "x": 135.0,
+      "scrollDist": 162,
+      "mapY": 2865,
+      "x": 218,
       "type": "reactor_node"
     },
     {
-      "scrollDist": 810.0,
-      "x": 41.0,
-      "type": "turbolaser_tower"
-    },
-    {
-      "scrollDist": 810.0,
-      "x": 229.0,
-      "type": "turbolaser_tower"
-    },
-    {
-      "scrollDist": 940.0,
-      "x": 135.0,
-      "type": "reactor_node"
-    },
-    {
-      "scrollDist": 1070.0,
-      "x": 41.0,
+      "scrollDist": 249,
+      "mapY": 2690,
+      "x": 52,
       "type": "aa_emplacement"
     },
     {
-      "scrollDist": 1070.0,
-      "x": 229.0,
+      "scrollDist": 336,
+      "mapY": 2515,
+      "x": 218,
       "type": "turbolaser_tower"
     },
     {
-      "scrollDist": 1200.0,
-      "x": 135.0,
+      "scrollDist": 424,
+      "mapY": 2340,
+      "x": 52,
       "type": "reactor_node"
     },
     {
-      "scrollDist": 1330.0,
-      "x": 41.0,
+      "scrollDist": 512,
+      "mapY": 2165,
+      "x": 218,
+      "type": "aa_emplacement"
+    },
+    {
+      "scrollDist": 599,
+      "mapY": 1990,
+      "x": 52,
       "type": "turbolaser_tower"
     },
     {
-      "scrollDist": 1330.0,
-      "x": 229.0,
-      "type": "turbolaser_tower"
-    },
-    {
-      "scrollDist": 1460.0,
-      "x": 135.0,
+      "scrollDist": 686,
+      "mapY": 1815,
+      "x": 218,
       "type": "reactor_node"
     },
     {
-      "scrollDist": 1590.0,
-      "x": 41.0,
+      "scrollDist": 774,
+      "mapY": 1640,
+      "x": 52,
+      "type": "aa_emplacement"
+    },
+    {
+      "scrollDist": 862,
+      "mapY": 1465,
+      "x": 218,
       "type": "turbolaser_tower"
     },
     {
-      "scrollDist": 1590.0,
-      "x": 229.0,
+      "scrollDist": 949,
+      "mapY": 1290,
+      "x": 52,
+      "type": "reactor_node"
+    },
+    {
+      "scrollDist": 1036,
+      "mapY": 1115,
+      "x": 218,
+      "type": "aa_emplacement"
+    },
+    {
+      "scrollDist": 1124,
+      "mapY": 940,
+      "x": 52,
       "type": "turbolaser_tower"
     },
     {
-      "scrollDist": 1720.0,
-      "x": 135.0,
+      "scrollDist": 1212,
+      "mapY": 765,
+      "x": 218,
       "type": "reactor_node"
     }
   ],
   "coruscant_liberation": [
     {
-      "scrollDist": 540.0,
-      "x": 62.5,
+      "scrollDist": 74,
+      "mapY": 3040,
+      "x": 58,
       "type": "turbolaser_tower"
     },
     {
-      "scrollDist": 620.0,
-      "x": 207.5,
+      "scrollDist": 162,
+      "mapY": 2865,
+      "x": 212,
+      "type": "shield_bunker"
+    },
+    {
+      "scrollDist": 249,
+      "mapY": 2690,
+      "x": 86,
+      "type": "reactor_node"
+    },
+    {
+      "scrollDist": 336,
+      "mapY": 2515,
+      "x": 184,
       "type": "comm_array"
     },
     {
-      "scrollDist": 730.0,
-      "x": 65.0,
+      "scrollDist": 424,
+      "mapY": 2340,
+      "x": 52,
+      "type": "turbolaser_tower"
+    },
+    {
+      "scrollDist": 424,
+      "mapY": 2340,
+      "x": 218,
+      "type": "reactor_node"
+    },
+    {
+      "scrollDist": 512,
+      "mapY": 2165,
+      "x": 218,
       "type": "shield_bunker"
     },
     {
-      "scrollDist": 830.0,
-      "x": 205.0,
-      "type": "turbolaser_tower"
-    },
-    {
-      "scrollDist": 940.0,
-      "x": 62.5,
+      "scrollDist": 599,
+      "mapY": 1990,
+      "x": 58,
       "type": "reactor_node"
     },
     {
-      "scrollDist": 1050.0,
-      "x": 207.5,
+      "scrollDist": 686,
+      "mapY": 1815,
+      "x": 212,
+      "type": "comm_array"
+    },
+    {
+      "scrollDist": 774,
+      "mapY": 1640,
+      "x": 86,
+      "type": "turbolaser_tower"
+    },
+    {
+      "scrollDist": 862,
+      "mapY": 1465,
+      "x": 184,
       "type": "shield_bunker"
     },
     {
-      "scrollDist": 1160.0,
-      "x": 65.0,
-      "type": "turbolaser_tower"
+      "scrollDist": 862,
+      "mapY": 1465,
+      "x": 86,
+      "type": "comm_array"
     },
     {
-      "scrollDist": 1260.0,
-      "x": 205.0,
+      "scrollDist": 949,
+      "mapY": 1290,
+      "x": 52,
       "type": "reactor_node"
     },
     {
-      "scrollDist": 1370.0,
-      "x": 62.5,
+      "scrollDist": 1036,
+      "mapY": 1115,
+      "x": 218,
+      "type": "comm_array"
+    },
+    {
+      "scrollDist": 1124,
+      "mapY": 940,
+      "x": 58,
+      "type": "turbolaser_tower"
+    },
+    {
+      "scrollDist": 1124,
+      "mapY": 940,
+      "x": 212,
+      "type": "reactor_node"
+    },
+    {
+      "scrollDist": 1212,
+      "mapY": 765,
+      "x": 212,
       "type": "shield_bunker"
-    },
-    {
-      "scrollDist": 1480.0,
-      "x": 207.5,
-      "type": "turbolaser_tower"
-    },
-    {
-      "scrollDist": 1590.0,
-      "x": 65.0,
-      "type": "reactor_node"
-    },
-    {
-      "scrollDist": 1590.0,
-      "x": 205.0,
-      "type": "reactor_node"
-    },
-    {
-      "scrollDist": 1720.0,
-      "x": 67.5,
-      "type": "turbolaser_tower"
-    },
-    {
-      "scrollDist": 1720.0,
-      "x": 202.5,
-      "type": "turbolaser_tower"
     }
   ],
   "mandalore_ruins": [
     {
-      "scrollDist": 560.0,
-      "x": 190.0,
+      "scrollDist": 74,
+      "mapY": 3040,
+      "x": 58,
+      "type": "turbolaser_tower"
+    },
+    {
+      "scrollDist": 162,
+      "mapY": 2865,
+      "x": 212,
+      "type": "shield_bunker"
+    },
+    {
+      "scrollDist": 249,
+      "mapY": 2690,
+      "x": 86,
       "type": "at_st"
     },
     {
-      "scrollDist": 660.0,
-      "x": 82.5,
-      "type": "turbolaser_tower"
-    },
-    {
-      "scrollDist": 790.0,
-      "x": 195.0,
-      "type": "shield_bunker"
-    },
-    {
-      "scrollDist": 920.0,
-      "x": 72.5,
+      "scrollDist": 336,
+      "mapY": 2515,
+      "x": 184,
       "type": "reactor_node"
     },
     {
-      "scrollDist": 1030.0,
-      "x": 185.0,
+      "scrollDist": 424,
+      "mapY": 2340,
+      "x": 52,
       "type": "turbolaser_tower"
     },
     {
-      "scrollDist": 1160.0,
-      "x": 80.0,
+      "scrollDist": 424,
+      "mapY": 2340,
+      "x": 218,
       "type": "at_st"
     },
     {
-      "scrollDist": 1280.0,
-      "x": 197.5,
+      "scrollDist": 512,
+      "mapY": 2165,
+      "x": 218,
       "type": "shield_bunker"
     },
     {
-      "scrollDist": 1390.0,
-      "x": 87.5,
+      "scrollDist": 599,
+      "mapY": 1990,
+      "x": 58,
+      "type": "at_st"
+    },
+    {
+      "scrollDist": 686,
+      "mapY": 1815,
+      "x": 212,
       "type": "reactor_node"
     },
     {
-      "scrollDist": 1510.0,
-      "x": 190.0,
+      "scrollDist": 774,
+      "mapY": 1640,
+      "x": 86,
       "type": "turbolaser_tower"
     },
     {
-      "scrollDist": 1620.0,
-      "x": 77.5,
+      "scrollDist": 862,
+      "mapY": 1465,
+      "x": 184,
       "type": "shield_bunker"
     },
     {
-      "scrollDist": 1730.0,
-      "x": 135.0,
+      "scrollDist": 862,
+      "mapY": 1465,
+      "x": 86,
       "type": "reactor_node"
     },
     {
-      "scrollDist": 1730.0,
-      "x": 62.5,
+      "scrollDist": 949,
+      "mapY": 1290,
+      "x": 52,
+      "type": "at_st"
+    },
+    {
+      "scrollDist": 1036,
+      "mapY": 1115,
+      "x": 218,
+      "type": "reactor_node"
+    },
+    {
+      "scrollDist": 1124,
+      "mapY": 940,
+      "x": 58,
       "type": "turbolaser_tower"
     },
     {
-      "scrollDist": 1730.0,
-      "x": 207.5,
-      "type": "turbolaser_tower"
+      "scrollDist": 1124,
+      "mapY": 940,
+      "x": 212,
+      "type": "at_st"
+    },
+    {
+      "scrollDist": 1212,
+      "mapY": 765,
+      "x": 212,
+      "type": "shield_bunker"
     }
   ],
   "atollon_space": [

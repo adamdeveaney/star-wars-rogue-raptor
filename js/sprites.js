@@ -2,10 +2,12 @@
 // Loads assets/sprites_sw.png, assets/ui_icons_sw.jpg, and assets/ui_hangar_bay.jpg seamlessly!
 
 import { HD_ATLAS_RECTS } from './atlas_data.js?v=5';
+import { BOSS_ATLAS_RECTS } from './boss_atlas_data.js?v=8';
 import { UI_ICON_RECTS } from './ui_atlas_data.js?v=6';
-import { ENEMY_TYPES } from './data.js?v=7';
+import { ENEMY_TYPES } from './data.js?v=8';
 
 const HD_ATLAS_URL = new URL('../assets/sprites_sw.png?v=5', import.meta.url).href;
+const BOSS_ATLAS_URL = new URL('../assets/sprites_bosses.png?v=8', import.meta.url).href;
 const UI_ICONS_URL = new URL('../assets/ui_icons_sw.jpg?v=6', import.meta.url).href;
 const UI_BAY_URL = new URL('../assets/ui_hangar_bay.jpg?v=1', import.meta.url).href;
 
@@ -356,6 +358,7 @@ export function createSpriteBank(enemyIds, itemIds, onHdLoaded) {
     bank.playerShadow = bank.heroShadows.xwing;
 
     for (const id of enemyIds) {
+      if (BOSS_ATLAS_RECTS[id]) continue; // Giant unique ILM bosses load from dedicated sprites_bosses.png!
       const def = ENEMY_TYPES[id];
       const baseKey = def?.spriteId || id;
       const raw = slice(baseKey);
@@ -399,6 +402,27 @@ export function createSpriteBank(enemyIds, itemIds, onHdLoaded) {
   atlasImg.decoding = 'async';
   atlasImg.src = HD_ATLAS_URL;
   if (atlasImg.complete && atlasImg.naturalWidth > 0) unpackAtlas();
+
+  // Load Dedicated High-Res Giant Star Wars Boss Atlas (18 Unique ILM Studio Bosses!)
+  const bossImg = new Image();
+  let bossesUnpacked = false;
+  const unpackBosses = () => {
+    if (!bossImg.naturalWidth || bossesUnpacked) return;
+    bossesUnpacked = true;
+    for (const [id, r] of Object.entries(BOSS_ATLAS_RECTS)) {
+      const c = makeCanvas(r.w, r.h);
+      const ctx = c.getContext('2d');
+      ctx.drawImage(bossImg, r.x, r.y, r.w, r.h, 0, 0, r.w, r.h);
+      bank.enemies[id] = c;
+      bank.enemyShadows[id] = makeSoftShadow(c);
+      bank.enemyFlashes[id] = makeFlash(c);
+    }
+    onHdLoaded?.();
+  };
+  bossImg.onload = unpackBosses;
+  bossImg.decoding = 'async';
+  bossImg.src = BOSS_ATLAS_URL;
+  if (bossImg.complete && bossImg.naturalWidth > 0) unpackBosses();
 
   // Load 16 Star Wars weapon & utility icons
   const iconsImg = new Image();

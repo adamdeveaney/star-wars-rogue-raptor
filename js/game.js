@@ -14,10 +14,10 @@ import {
   SECTOR_BY_ID,
   SPECIAL_MODES,
   getWeaponTierStats,
-} from './data.js?v=7';
-import { BackdropCache } from './backdrop.js?v=5';
-import { MAP_LAYOUTS } from './map_layouts.js?v=5';
-import { LaunchCutscene } from './cutscene.js?v=7';
+} from './data.js?v=8';
+import { BackdropCache } from './backdrop.js?v=8';
+import { MAP_LAYOUTS } from './map_layouts.js?v=8';
+import { LaunchCutscene } from './cutscene.js?v=8';
 
 function clamp(v, lo, hi) {
   return v < lo ? lo : v > hi ? hi : v;
@@ -216,7 +216,9 @@ export class RaptorGame {
     this.backdrops.ensureLoaded(this.waveDef.mapId);
 
     this.scrollY = 0;
-    this.scrollSpeed = this.waveDef.env === 'trench' ? 56 : this.waveDef.env === 'space' ? 32 : 40;
+    // Calibrate planetary/trench scroll speed so the 4200px (1620 logical px travel) map lasts the ENTIRE mission without repeating ONCE!
+    const nonRepeatSpd = Math.min(36, Math.max(24, 1580 / Math.max(36, this.waveDef.duration || 48)));
+    this.scrollSpeed = this.waveDef.env === 'space' ? 32 : nonRepeatSpd;
     this.waveTime = 0;
     this.trenchAlertShown = false;
     this.trenchWallsAlpha = 0;
@@ -574,7 +576,16 @@ export class RaptorGame {
       return;
     }
 
-    this.scrollY += this.scrollSpeed * dt;
+    if (this.waveDef?.env !== 'space') {
+      // Smoothly advance through the 4200px non-repeating map and hold steadily at the Imperial Citadel/Dam/Core (scrollY = 1620)!
+      const maxLogicalScroll = 1620;
+      if (this.bossSpawned) {
+        this.scrollSpeed = Math.max(0, this.scrollSpeed - 22 * dt);
+      }
+      this.scrollY = Math.min(maxLogicalScroll, this.scrollY + this.scrollSpeed * dt);
+    } else {
+      this.scrollY += this.scrollSpeed * dt;
+    }
     this.waveTime += dt;
     if (this.enemyFireStagger > 0) this.enemyFireStagger = Math.max(0, this.enemyFireStagger - dt);
     if (this.tieHowlCooldown > 0) this.tieHowlCooldown = Math.max(0, this.tieHowlCooldown - dt);
@@ -1056,8 +1067,33 @@ export class RaptorGame {
     for (const e of this.enemies) {
       if (e.dead || e.y < -10 || e.y > LOGICAL_HEIGHT - 10) continue;
       if (e.isBoss && !e.inView) continue;
-      if (layerFilter === 'air' && e.layer !== 'air') continue;
-      if (layerFilter === 'ground' && e.layer !== 'ground') continue;
+      if (layerFilter === 'air' && e.layer !== 'air' && !e.isBoss) continue;
+      if (layerFilter === 'ground' && e.layer !== 'ground' && !e.isBoss) continue;
+      // On bosses with active hardpoints, lock homing weapons cleanly onto the nearest intact anatomical hardpoint!
+      if (e.isBoss && e.turrets) {
+        let foundHp = false;
+        for (const t of e.turrets) {
+          if (t.dead) continue;
+          foundHp = true;
+          const tx = e.x + t.ox;
+          const ty = e.y + t.oy;
+          const d = Math.hypot(tx - p.x, ty - p.y);
+          if (d < bestD) {
+            bestD = d;
+            best = { x: tx, y: ty, w: (t.r || 16) * 2, h: (t.r || 16) * 2, dead: false, isHardpoint: true };
+          }
+        }
+        if (foundHp) continue;
+        // All hardpoints destroyed -> lock directly onto boss Main Core!
+        const cx = e.x + (e.coreOffset?.ox || 0);
+        const cy = e.y + (e.coreOffset?.oy || 0);
+        const d = Math.hypot(cx - p.x, cy - p.y);
+        if (d < bestD) {
+          bestD = d;
+          best = { x: cx, y: cy, w: 34, h: 34, dead: false };
+        }
+        continue;
+      }
       const d = Math.hypot(e.x - p.x, e.y - p.y);
       if (d < bestD) {
         bestD = d;
@@ -1284,7 +1320,7 @@ export class RaptorGame {
           if (t.dead) continue;
           const tx = e.x + t.ox;
           const ty = e.y + t.oy;
-          if (ty <= by && Math.abs(tx - bx) <= 10 + halfWidth) {
+          if (ty <= by && Math.abs(tx - bx) <= (t.r || 16) + halfWidth) {
             t.hp -= dmg;
             t.flash = 0.08;
             impacts.push({ x: tx, y: ty });
@@ -1307,15 +1343,18 @@ export class RaptorGame {
     if (this.specialMode === 'boss_rush') return;
     if (this.waveTime >= wd.duration) return;
 
-    // Mid-mission Named Imperial Ace Encounter (Darth Vader / Baron Soontir Fel / Royal Guard / Thrawn's Defender!)
+    // Mid-mission Named Imperial Ace Encounter (clean straight center attack run!)
     if (!this.aceSpawned && wd.aceEncounter && this.waveTime >= wd.duration * 0.54) {
       this.aceSpawned = true;
       const ace = wd.aceEncounter;
-      const e = this._spawnEnemy(ace.id, LOGICAL_WIDTH / 2, -28, 'strafe', 0, false);
+      const e = this._spawnEnemy(ace.id, LOGICAL_WIDTH / 2, -28, 'straight', 0, false);
       if (e) {
         e.isAce = true;
         e.aceName = ace.name;
-        e.hp = Math.round(e.hp * 3.4);
+        e.speed = Math.max(40, e.speed * 0.58);
+        e.vx = 0;
+        e.vy = e.speed;
+        e.hp = Math.round(e.hp * 3.2);
         e.maxHp = e.hp;
         e.cash = Math.round(e.cash * 3.5);
         e.dropChance = 1.0;
@@ -1333,13 +1372,10 @@ export class RaptorGame {
       this._spawnAirFormation();
     }
 
-    // Deterministic map-authored ground & orbital placements PIXEL-LOCKED to painted terrain pads/roads!
-    const isSpace = this.waveDef.env === 'space';
+    // Deterministic map-authored ground & orbital placements PIXEL-LOCKED to crafted foundation pads!
     while (this.layoutCursor < this.activeLayout.length) {
       const item = this.activeLayout[this.layoutCursor];
-      // For 3840px planetary maps starting at map_y = 2880 (bottom of map), pad enters sy = -26 at scrollDist - 506
-      const triggerScroll = isSpace ? item.scrollDist : Math.max(20, item.scrollDist - 506);
-      if (this.scrollY < triggerScroll) break;
+      if (this.scrollY < item.scrollDist) break;
       this.layoutCursor++;
       this._spawnEnemy(item.type, item.x, -26, 'ground', 0);
     }
@@ -1357,37 +1393,43 @@ export class RaptorGame {
       this.audio.playTieHowl();
     }
 
-    if (def.hp <= 85 && patternRoll < 0.62) {
-      // Crisp 3-4 TIE V/chevron squadron with Squadron Wipe Combo tracking!
+    // STRICTLY ONE-DIRECTION LINEAR FLIGHT PATTERNS (straight top-to-bottom OR diagonal across screen — ZERO back-and-forth sweeping!)
+    if (def.hp <= 85 && patternRoll < 0.52) {
+      // Crisp 3-4 TIE V/chevron squadron flying straight top-to-bottom!
       const count = this.waveDef.intensity < 1.5 ? 3 : 4;
       const squadId = this.nextSquadId++;
       this.squadTrack.set(squadId, { total: count, killed: 0, baseCash: def.cash });
       const startX = rand(56, LOGICAL_WIDTH - 56);
-      const motion = Math.random() < 0.55 ? 'sine' : 'dive';
       for (let i = 0; i < count; i++) {
         const offset = (i - (count - 1) / 2) * 24;
         const isWingmanOnly = count >= 3 && i % 2 === 1;
         this._spawnEnemy(
           typeId,
           clamp(startX + offset, 20, LOGICAL_WIDTH - 20),
-          -20 - Math.abs(offset) * 0.85 - i * 11,
-          motion,
-          i * 0.45,
+          -20 - Math.abs(offset) * 0.8 - i * 10,
+          'straight',
+          0,
           isWingmanOnly,
           squadId
         );
       }
-    } else if (patternRoll < 0.85) {
+    } else if (patternRoll < 0.88) {
+      // Crisp 3-ship diagonal flyby echelon (either top-left -> bottom-right OR top-right -> bottom-left!)
+      const goRight = Math.random() < 0.5;
+      const count = def.hp <= 85 ? 3 : 2;
       const squadId = this.nextSquadId++;
-      const total = def.hp <= 60 ? 3 : 2;
-      this.squadTrack.set(squadId, { total, killed: 0, baseCash: def.cash });
-      this._spawnEnemy(typeId, rand(28, 80), -22, 'swoop', 0, false, squadId);
-      this._spawnEnemy(typeId, rand(LOGICAL_WIDTH - 80, LOGICAL_WIDTH - 28), -38, 'swoop', Math.PI, true, squadId);
-      if (def.hp <= 60) {
-        this._spawnEnemy(typeId, LOGICAL_WIDTH / 2, -52, 'dive', 0.4, true, squadId);
+      this.squadTrack.set(squadId, { total: count, killed: 0, baseCash: def.cash });
+      const diagAngle = rand(0.32, 0.52); // ~18 to 30 degrees clean diagonal vector
+      const baseX = goRight ? rand(24, 92) : rand(LOGICAL_WIDTH - 92, LOGICAL_WIDTH - 24);
+      const motion = goRight ? 'diag_right' : 'diag_left';
+      for (let i = 0; i < count; i++) {
+        const sx = baseX + (goRight ? -i * 18 : i * 18);
+        const sy = -20 - i * 26;
+        this._spawnEnemy(typeId, sx, sy, motion, diagAngle, i > 0, squadId);
       }
     } else {
-      this._spawnEnemy(typeId, rand(42, LOGICAL_WIDTH - 42), -28, 'strafe', rand(0, 6), false);
+      // Heavy escort or cruiser gliding straight down its corridor
+      this._spawnEnemy(typeId, rand(46, LOGICAL_WIDTH - 46), -30, 'straight', 0, false);
     }
   }
 
@@ -1397,6 +1439,23 @@ export class RaptorGame {
     const hpScale = this.diff.hpMult * (1 + (this.waveDef.intensity - 1) * 0.12);
     const maxHp = Math.round(def.hp * hpScale);
     const baseRate = (def.fireRate || 2.4) / this.diff.fireRateMult;
+
+    // Precompute clean linear velocity & flight heading (ZERO horizontal oscillation!)
+    let vx = 0;
+    let vy = def.speed;
+    let heading = Math.PI / 2;
+    if (motion === 'diag_right') {
+      const ang = phase || 0.4;
+      vx = Math.sin(ang) * def.speed;
+      vy = Math.cos(ang) * def.speed;
+      heading = Math.atan2(vy, vx);
+    } else if (motion === 'diag_left') {
+      const ang = phase || 0.4;
+      vx = -Math.sin(ang) * def.speed;
+      vy = Math.cos(ang) * def.speed;
+      heading = Math.atan2(vy, vx);
+    }
+
     const enemy = {
       id: typeId,
       name: def.name,
@@ -1407,6 +1466,9 @@ export class RaptorGame {
       squadId,
       x,
       y,
+      vx,
+      vy,
+      heading,
       baseX: x,
       w: def.w,
       h: def.h,
@@ -1452,7 +1514,9 @@ export class RaptorGame {
 
     const isSpaceCapital = this.waveDef?.env === 'space' && def.layer === 'air';
     const hasShieldDomes = ['boss_interdictor', 'boss_isd', 'boss_executor', 'boss_chimaera'].includes(bossId);
-    const startY = isSpaceCapital ? -40 : -Math.max(78, Math.round(def.h * 0.72));
+    const startY = -Math.max(115, Math.round(def.h * 0.62));
+    // Giant bosses glide straight down the exact center into majestic upper-arena view (ZERO horizontal sweeping!)
+    const targetY = Math.max(108, Math.min(148, Math.round(def.h * 0.45 + 32)));
     this.enemies.push({
       id: bossId,
       name: def.name,
@@ -1461,20 +1525,22 @@ export class RaptorGame {
       isBoss: true,
       isMiniBoss: Boolean(def.isMiniBoss),
       hasShieldDomes,
-      shieldDomesAlerted: false,
+      coreOffset: def.coreOffset || { ox: 0, oy: 0 },
+      coreName: def.coreName || 'MAIN CORE',
+      coreExposedAlerted: false,
       hyperspaceTimer: isSpaceCapital ? 0.78 : 0,
       scars: [],
       inView: false,
       x: LOGICAL_WIDTH / 2,
       y: startY,
-      targetY: 96,
+      targetY,
       baseX: LOGICAL_WIDTH / 2,
       w: def.w,
       h: def.h,
       hp: maxHp,
       maxHp,
       cash: Math.round(def.cash * this.diff.cashMult),
-      speed: def.speed,
+      speed: 0,
       motion: 'boss',
       phase: 0,
       age: 0,
@@ -1501,13 +1567,9 @@ export class RaptorGame {
     }
     this.audio.playBossWarning();
     const kicker = def.isMiniBoss ? 'WARNING • IMPERIAL MINI-BOSS' : 'WARNING • IMPERIAL CAPITAL BOSS';
-    const bossHint = hasShieldDomes
-      ? 'BRIDGE SHIELDS ACTIVE — DESTROY TURRET DOMES TO EXPOSE HULL!'
-      : (this.waveDef.bossNote || 'DESTROY ALL TURBOLASERS AND CORE');
-    this.hooks.onBanner?.(kicker, def.name, bossHint, 2.6);
-    if (hasShieldDomes) {
-      this.hooks.onComlink?.('ACKBAR', 'FLEET COMMAND', `${def.name} dropped from hyperspace! Knock out her turret domes to drop her deflector shields!`, 4.2);
-    }
+    const bossHint = `DESTROY ALL HARDPOINTS FIRST — THEN FINISH THE ${def.coreName || 'MAIN CORE'}!`;
+    this.hooks.onBanner?.(kicker, def.name, bossHint, 2.8);
+    this.hooks.onComlink?.('ACKBAR', 'FLEET COMMAND', `${def.name} dead ahead! Take out her marked hardpoints first to expose the ${def.coreName || 'main core'}!`, 4.2);
   }
 
   _updatePlayerBullets(dt) {
@@ -1571,7 +1633,8 @@ export class RaptorGame {
               if (t.dead) continue;
               const tx = e.x + t.ox;
               const ty = e.y + t.oy;
-              if (Math.abs(b.x - tx) <= 11 + b.r && Math.abs(b.y - ty) <= 11 + b.r) {
+              const hitR = (t.r || 16) + b.r;
+              if (Math.hypot(b.x - tx, b.y - ty) <= hitR) {
                 t.hp -= b.dmg;
                 t.flash = 0.08;
                 this._spawnSparks(b.x, b.y, b.kind === 'ion' ? '#3ee6ff' : '#ffd86b', 6, ricochetAng);
@@ -1622,13 +1685,20 @@ export class RaptorGame {
     const bonus = Math.round(1600 * this.diff.cashMult);
     this._awardCash(bonus, tx, ty);
 
-    // Star Destroyer Weak-Point Shield Domes: notify player when all domes drop!
-    if (boss.hasShieldDomes && !boss.shieldDomesAlerted && boss.turrets.every((t) => t.dead)) {
-      boss.shieldDomesAlerted = true;
-      this.flashAlpha = 0.38;
-      this.flashColor = '110, 225, 255';
-      this.hooks.onComlink?.('WEDGE', 'RED LEADER', 'Bridge deflector shields are DOWN! Concentrate all fire on the main hull!', 3.8);
-      this.popups.push({ x: boss.x, y: boss.y - 26, text: 'SHIELDS DOWN!', life: 1.4, maxLife: 1.4, color: '#3ee6ff' });
+    // Two-Stage Boss Encounter: When ALL integrated hardpoints fall, expose the Main Body/Core for the finish!
+    if (!boss.coreExposedAlerted && boss.turrets.every((t) => t.dead)) {
+      boss.coreExposedAlerted = true;
+      this.flashAlpha = 0.42;
+      this.flashColor = '255, 196, 92';
+      this.hooks.onComlink?.('WEDGE', 'RED LEADER', `All hardpoints neutralized! ${boss.coreName || 'Main Core'} is wide open—concentrate all fire and finish it!`, 4.0);
+      this.popups.push({
+        x: boss.x + (boss.coreOffset?.ox || 0),
+        y: boss.y + (boss.coreOffset?.oy || 0) - 18,
+        text: 'CORE EXPOSED!',
+        life: 1.5,
+        maxLife: 1.5,
+        color: '#ffe078',
+      });
     }
   }
 
@@ -1636,10 +1706,11 @@ export class RaptorGame {
     if (e.dead) return;
     if (e.isBoss && !e.inView) return; // Hard safety guard: never kill or damage a boss offscreen!
 
-    // Star Destroyer Weak-Point Shield Domes halve main hull damage while domes stand!
+    // Two-Stage Boss Armor: While ANY anatomical hardpoint is still active, main hull armor deflects most fire (18% chip)
+    // so destroying the unique hardpoints first followed by the main body is clear and rewarding!
     let finalDmg = dmg;
-    if (e.isBoss && e.hasShieldDomes && e.turrets?.some((t) => !t.dead)) {
-      finalDmg = Math.max(1, Math.round(dmg * 0.5));
+    if (e.isBoss && e.turrets?.some((t) => !t.dead)) {
+      finalDmg = Math.max(1, Math.round(dmg * 0.18));
       e.shieldDeflectFlash = 0.14;
     }
 
@@ -1779,34 +1850,25 @@ export class RaptorGame {
 
       if (e.motion === 'ground') {
         e.y += this.scrollSpeed * dt;
-      } else if (e.motion === 'sine') {
-        e.y += e.speed * dt;
-        e.x = clamp(e.baseX + Math.sin(e.age * 3.1 + e.phase) * 38, 16, LOGICAL_WIDTH - 16);
-      } else if (e.motion === 'dive') {
-        e.y += e.speed * 1.15 * dt;
-        if (p && e.y < p.y - 40) e.x += Math.sign(p.x - e.x) * 28 * dt;
-      } else if (e.motion === 'swoop') {
-        e.y += e.speed * 0.85 * dt;
-        e.x = clamp(LOGICAL_WIDTH / 2 + Math.cos(e.age * 1.9 + e.phase) * (LOGICAL_WIDTH * 0.36), 18, LOGICAL_WIDTH - 18);
-      } else if (e.motion === 'strafe') {
-        if (e.y < 110) e.y += e.speed * 1.4 * dt;
-        else {
-          e.y += e.speed * 0.35 * dt;
-          e.x = clamp(e.baseX + Math.sin(e.age * 2.1 + e.phase) * 58, 22, LOGICAL_WIDTH - 22);
-        }
+      } else if (e.motion === 'straight' || e.motion === 'diag_right' || e.motion === 'diag_left') {
+        // Strictly linear one-direction flight vector (top-to-bottom OR diagonal — ZERO sweeping back and forth!)
+        e.x += (e.vx || 0) * dt;
+        e.y += (e.vy || e.speed) * dt;
       } else if (e.motion === 'boss') {
+        // Giant unique bosses descend straight down the exact middle of the screen and hold center!
+        e.x = LOGICAL_WIDTH / 2;
         if (e.y < e.targetY) {
-          const dropSpd = e.hyperspaceTimer > 0 ? 225 : 48;
-          e.y += dropSpd * dt;
-          if (e.y >= e.targetY - 10) e.inView = true;
+          const dropSpd = e.hyperspaceTimer > 0 ? 235 : 54;
+          e.y = Math.min(e.targetY, e.y + dropSpd * dt);
+          if (e.y >= e.targetY - 12) e.inView = true;
         } else {
           e.inView = true;
-          e.x = LOGICAL_WIDTH / 2 + Math.sin(e.age * (e.layer === 'ground' ? 0.55 : 0.9)) * (LOGICAL_WIDTH / 2 - e.w * 0.55);
-          e.y = e.targetY + Math.cos(e.age * 1.2) * (e.layer === 'ground' ? 4 : 14);
+          // Subtle heavy capital-ship vertical idle breath only (ZERO side-to-side sweeping!)
+          e.y = e.targetY + Math.sin(e.age * 0.9) * 3.5;
         }
       }
 
-      if (!e.isBoss && e.y > LOGICAL_HEIGHT + 48) {
+      if (!e.isBoss && (e.y > LOGICAL_HEIGHT + 52 || e.x < -48 || e.x > LOGICAL_WIDTH + 48)) {
         this.enemies.splice(i, 1);
         continue;
       }
@@ -1882,7 +1944,8 @@ export class RaptorGame {
       }
 
       if (this.state === 'playing' && p && e.layer === 'air' && p.invuln <= 0) {
-        if (Math.abs(p.x - e.x) < (p.w + e.w) * 0.36 && Math.abs(p.y - e.y) < (p.h + e.h) * 0.36) {
+        const colScale = e.isBoss ? 0.25 : 0.36;
+        if (Math.abs(p.x - e.x) < (p.w + e.w) * colScale && Math.abs(p.y - e.y) < (p.h + e.h) * colScale) {
           this._damagePlayer(22);
           if (!e.isBoss) this._damageEnemy(e, 45, false);
         }
@@ -2283,16 +2346,22 @@ export class RaptorGame {
     const H = LOGICAL_HEIGHT * S;
     const { ground, planet, env } = this.backdrops.get(mapId);
     const mapH = ground.height;
-    const mult = env === 'space' ? 0.45 : 1.0;
-    const scrollPx = Math.floor((this.scrollY * S * mult) % mapH);
-    // Start planetary/trench maps cleanly at the bottom (mapH - H) and scroll upward through Zones 1 -> 4!
-    const baseStart = env === 'space' ? 0 : Math.max(0, mapH - H);
-    const srcStart = ((baseStart - scrollPx) % mapH + mapH) % mapH;
-    const firstChunk = Math.min(H, mapH - srcStart);
-    ctx.drawImage(ground, 0, srcStart, ground.width, firstChunk, 0, 0, W, firstChunk);
-    if (firstChunk < H) {
-      const rem = H - firstChunk;
-      ctx.drawImage(ground, 0, 0, ground.width, rem, 0, firstChunk, W, rem);
+
+    if (env === 'space') {
+      const scrollPx = Math.floor((this.scrollY * S * 0.45) % mapH);
+      const srcStart = ((mapH - scrollPx) % mapH + mapH) % mapH;
+      const firstChunk = Math.min(H, mapH - srcStart);
+      ctx.drawImage(ground, 0, srcStart, ground.width, firstChunk, 0, 0, W, firstChunk);
+      if (firstChunk < H) {
+        const rem = H - firstChunk;
+        ctx.drawImage(ground, 0, 0, ground.width, rem, 0, firstChunk, W, rem);
+      }
+    } else {
+      // NON-REPEATING PLANETARY / TRENCH MAP: glides seamlessly from bottom (mapH - H) to top (0) and NEVER repeats!
+      const maxScrollPx = Math.max(0, mapH - H);
+      const scrollPx = Math.min(maxScrollPx, Math.floor(this.scrollY * S));
+      const srcStart = Math.max(0, maxScrollPx - scrollPx);
+      ctx.drawImage(ground, 0, srcStart, ground.width, Math.min(H, mapH - srcStart), 0, 0, W, H);
     }
 
     // Space maps: majestic planet drifts VERY slowly so it stays visible for the entire mission!
@@ -3038,35 +3107,38 @@ export class RaptorGame {
       }
 
       const swivels = e.id === 'turbolaser_tower' || e.id === 'aa_emplacement';
+      const isAngledFlyer = e.layer === 'air' && !e.isBoss && typeof e.heading === 'number' && Math.abs(e.heading - Math.PI / 2) > 0.04;
       const rx = -Math.cos(e.aimAngle) * (e.recoil || 0) * S * 0.6;
       const ry = -Math.sin(e.aimAngle) * (e.recoil || 0) * S * 0.6;
 
-      if (swivels) {
+      if (swivels || isAngledFlyer) {
+        const rot = swivels ? (e.aimAngle - Math.PI / 2) : (e.heading - Math.PI / 2);
         ctx.save();
         ctx.translate(ex + rx, ey + ry);
-        ctx.rotate(e.aimAngle - Math.PI / 2);
+        ctx.rotate(rot);
         ctx.drawImage(spr, -spr.width / 2, -spr.height / 2);
         ctx.restore();
       } else {
         ctx.drawImage(spr, Math.round(ex + rx - spr.width / 2), Math.round(ey + ry - spr.height / 2));
       }
 
-      // Unmistakable crimson rear Twin-Ion Engine exhaust vents on the TOP (rear) of TIE fighters
-      // so players immediately read them as flying DOWN toward the hero ship!
+      // Unmistakable crimson rear Twin-Ion Engine exhaust vents aligned cleanly with TIE flight heading!
       if (e.id.startsWith('tie_')) {
         ctx.save();
+        ctx.translate(ex + rx, ey + ry);
+        if (isAngledFlyer) ctx.rotate(e.heading - Math.PI / 2);
         ctx.globalCompositeOperation = 'lighter';
-        const rearY = ey - Math.round(spr.height * 0.28);
+        const rearY = -Math.round(spr.height * 0.28);
         const twinOff = e.id === 'tie_bomber' ? [-11, 11] : [-4, 4];
         const pulse = 0.72 + Math.sin(e.age * 24 + e.x) * 0.28;
         for (const tx of twinOff) {
-          const g = ctx.createRadialGradient(ex + tx, rearY, 0.5, ex + tx, rearY - 4, 8 * pulse);
+          const g = ctx.createRadialGradient(tx, rearY, 0.5, tx, rearY - 4, 8 * pulse);
           g.addColorStop(0, '#fff2ee');
           g.addColorStop(0.38, 'rgba(255, 72, 48, 0.9)');
           g.addColorStop(1, 'rgba(255, 30, 10, 0)');
           ctx.fillStyle = g;
           ctx.beginPath();
-          ctx.ellipse(ex + tx, rearY - 2, 4.5, 8.5 * pulse, 0, 0, Math.PI * 2);
+          ctx.ellipse(tx, rearY - 2, 4.5, 8.5 * pulse, 0, 0, Math.PI * 2);
           ctx.fill();
         }
         ctx.restore();
@@ -3217,28 +3289,111 @@ export class RaptorGame {
       ctx.restore();
     }
 
-    // Swiveling Boss Turbolaser Turrets
+    // INTEGRATED ANATOMICAL BOSS HARDPOINTS (ZERO pasted generic turret sprites!)
+    // Highlights each unique built-in hull dome, turbolaser trench, hangar bay, or pylon cleanly,
+    // leaving burning hull breaches when destroyed and unlocking the Main Core once all hardpoints fall!
     if (e.isBoss && e.turrets) {
+      let anyAlive = false;
       for (const t of e.turrets) {
-        const tspr = t.dead ? this.sprites.bossTurretDead : this.sprites.bossTurret;
-        const rx = t.dead ? 0 : -Math.cos(t.aimAngle) * (t.recoil || 0) * S * 0.5;
-        const ry = t.dead ? 0 : -Math.sin(t.aimAngle) * (t.recoil || 0) * S * 0.5;
-        const tx = Math.round((e.x + t.ox) * S + rx);
-        const ty = Math.round((e.y + t.oy) * S + ry);
-        ctx.save();
-        ctx.translate(tx, ty);
-        if (!t.dead) ctx.rotate(t.aimAngle - Math.PI / 2);
-        ctx.drawImage(tspr, -tspr.width / 2, -tspr.height / 2);
-        ctx.restore();
-        if (!t.dead && t.flash > 0) {
+        const tx = Math.round((e.x + t.ox) * S);
+        const ty = Math.round((e.y + t.oy) * S);
+        const rad = Math.round((t.r || 16) * S * 0.72);
+
+        if (t.dead) {
+          // Charred destroyed hull breach + glowing molten embers right on the dead hardpoint!
           ctx.save();
-          ctx.globalCompositeOperation = 'lighter';
-          ctx.fillStyle = 'rgba(255,255,255,0.75)';
+          ctx.fillStyle = 'rgba(12, 10, 10, 0.86)';
           ctx.beginPath();
-          ctx.arc(tx, ty, 15, 0, Math.PI * 2);
+          ctx.arc(tx, ty, rad * 0.82, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.globalCompositeOperation = 'lighter';
+          const flick = 0.68 + Math.sin(e.age * 19 + t.ox) * 0.32;
+          const fg = ctx.createRadialGradient(tx, ty, 1, tx, ty, rad * 0.88 * flick);
+          fg.addColorStop(0, 'rgba(255, 224, 130, 0.85)');
+          fg.addColorStop(0.45, 'rgba(255, 96, 24, 0.62)');
+          fg.addColorStop(1, 'rgba(255, 30, 0, 0)');
+          ctx.fillStyle = fg;
+          ctx.beginPath();
+          ctx.arc(tx, ty, rad * 0.88 * flick, 0, Math.PI * 2);
           ctx.fill();
           ctx.restore();
+          continue;
         }
+
+        anyAlive = true;
+        // Subtle diegetic energy signature matching the hardpoint's real Star Wars anatomy
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        const pulse = 0.62 + Math.sin(e.age * 6 + t.ox) * 0.32;
+        const glowCol =
+          t.kind === 'dome' ? 'rgba(68, 224, 255, 0.48)'
+          : t.kind === 'hangar' || t.kind === 'pylon' ? 'rgba(255, 178, 52, 0.46)'
+          : 'rgba(255, 92, 68, 0.40)';
+        const hg = ctx.createRadialGradient(tx, ty, 2, tx, ty, rad * 1.15);
+        hg.addColorStop(0, t.flash > 0 ? 'rgba(255,255,255,0.9)' : glowCol);
+        hg.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = hg;
+        ctx.beginPath();
+        ctx.arc(tx, ty, rad * 1.15, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Crisp Star Wars Rebel targeting brackets around active hardpoint (ZERO green!)
+        const brkCol = t.kind === 'dome' ? '#5ae6ff' : '#ffb84d';
+        ctx.strokeStyle = brkCol;
+        ctx.globalAlpha = e.inView ? 0.84 * pulse : 0.25;
+        ctx.lineWidth = 1.8;
+        const b = Math.max(12, rad * 0.82);
+        const arm = 6;
+        ctx.beginPath();
+        ctx.moveTo(tx - b, ty - b + arm); ctx.lineTo(tx - b, ty - b); ctx.lineTo(tx - b + arm, ty - b);
+        ctx.moveTo(tx + b - arm, ty - b); ctx.lineTo(tx + b, ty - b); ctx.lineTo(tx + b, ty - b + arm);
+        ctx.moveTo(tx - b, ty + b - arm); ctx.lineTo(tx - b, ty + b); ctx.lineTo(tx - b + arm, ty + b);
+        ctx.moveTo(tx + b - arm, ty + b); ctx.lineTo(tx + b, ty + b); ctx.lineTo(tx + b, ty + b - arm);
+        ctx.stroke();
+        ctx.restore();
+
+        // Compact mini integrity bar beneath active hardpoint when damaged or in view
+        if (e.inView) {
+          const pct = clamp(t.hp / Math.max(1, t.maxHp), 0, 1);
+          const bw = 28;
+          ctx.fillStyle = 'rgba(6, 10, 18, 0.8)';
+          ctx.fillRect(tx - bw / 2, ty + b + 3, bw, 4);
+          ctx.fillStyle = t.kind === 'dome' ? '#48dcff' : '#ff9c36';
+          ctx.fillRect(tx - bw / 2 + 1, ty + b + 4, Math.round((bw - 2) * pct), 2);
+        }
+      }
+
+      // PHASE 2: ALL HARDPOINTS DESTROYED -> Pulsing Crimson-Gold MAIN CORE TARGETING LOCK!
+      if (!anyAlive && e.inView) {
+        const cx = Math.round((e.x + (e.coreOffset?.ox || 0)) * S);
+        const cy = Math.round((e.y + (e.coreOffset?.oy || 0)) * S);
+        const pulse = 1 + Math.sin(e.age * 11) * 0.14;
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        const cg = ctx.createRadialGradient(cx, cy, 4, cx, cy, 34 * pulse);
+        cg.addColorStop(0, 'rgba(255, 240, 180, 0.72)');
+        cg.addColorStop(0.5, 'rgba(255, 72, 48, 0.45)');
+        cg.addColorStop(1, 'rgba(255, 40, 0, 0)');
+        ctx.fillStyle = cg;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 34 * pulse, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = '#ff5242';
+        ctx.lineWidth = 2.4;
+        const cb = Math.round(24 * pulse);
+        ctx.beginPath();
+        ctx.arc(cx, cy, cb, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.strokeStyle = '#ffe078';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(cx - cb - 6, cy); ctx.lineTo(cx - cb + 6, cy);
+        ctx.moveTo(cx + cb - 6, cy); ctx.lineTo(cx + cb + 6, cy);
+        ctx.moveTo(cx, cy - cb - 6); ctx.lineTo(cx, cy - cb + 6);
+        ctx.moveTo(cx, cy + cb - 6); ctx.lineTo(cx, cy + cb + 6);
+        ctx.stroke();
+        ctx.restore();
       }
     }
   }

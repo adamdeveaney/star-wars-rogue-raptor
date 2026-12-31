@@ -9,12 +9,12 @@ import {
   ITEM_BY_ID,
   ENEMY_TYPES,
   getWeaponUpgradeCost,
-} from './data.js?v=7';
-import { createSpriteBank } from './sprites.js?v=7';
+} from './data.js?v=8';
+import { createSpriteBank } from './sprites.js?v=8';
 import { RetroAudio } from './audio.js?v=7';
-import { FlightInput } from './input.js?v=7';
-import { RaptorGame } from './game.js?v=7';
-import { GameUI } from './ui.js?v=7';
+import { FlightInput } from './input.js?v=8';
+import { RaptorGame } from './game.js?v=8';
+import { GameUI } from './ui.js?v=8';
 
 const SAVE_KEY = 'star_wars_raptor_save_v1';
 

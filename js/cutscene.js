@@ -3,7 +3,7 @@
 //   - Space Missions: Leaving MC80 Flagship Hangar -> Blast Doors Open -> Chosen Ship & Wingmen Launch -> 3D Hyperspace Jump -> Planet Arrival!
 //   - Planetary / Trench Missions: Act / Location Crawl -> Atmospheric / Echo Base Hangar Fly-In -> Wingmen Peel-Off -> S-Foils Lock!
 
-import { HERO_BY_ID } from './data.js?v=7';
+import { HERO_BY_ID } from './data.js?v=8';
 
 function clamp(v, lo, hi) {
   return v < lo ? lo : v > hi ? hi : v;

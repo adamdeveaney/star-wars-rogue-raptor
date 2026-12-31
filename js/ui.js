@@ -12,7 +12,7 @@ import {
   DIFFICULTIES,
   WEAPON_TIER_LABELS,
   getWeaponUpgradeCost,
-} from './data.js?v=7';
+} from './data.js?v=8';
 
 export class GameUI {
   constructor(sprites, audio, actions) {
@@ -677,7 +677,7 @@ export class GameUI {
     const curWave = sec.waves[this.selectedWave - 1];
     const thumbStyle = curWave.env === 'space'
       ? `background-image: url('./assets/planet_${curWave.mapId}.png?v=5'), url('./assets/bg_${curWave.mapId}.jpg?v=5'); background-size: cover, cover; background-position: center 35%, center;`
-      : `background-image: url('./assets/bg_${curWave.mapId}.jpg?v=5'); background-size: cover; background-position: center 65%;`;
+      : `background-image: url('./assets/bg_${curWave.mapId}.jpg?v=8'); background-size: cover; background-position: center 75%;`;
     this.el.waveDetail.innerHTML = `
       <div class="mission-brief-row">
         <div class="mission-recon-thumb" style="${thumbStyle}">

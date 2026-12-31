@@ -1,6 +1,6 @@
 // Invisible Floating Joystick, 1:1 Relative Drag, and Keyboard Controller
 
-import { LOGICAL_WIDTH, LOGICAL_HEIGHT } from './data.js?v=7';
+import { LOGICAL_WIDTH, LOGICAL_HEIGHT } from './data.js?v=8';
 
 export class FlightInput {
   constructor(canvas, callbacks = {}) {

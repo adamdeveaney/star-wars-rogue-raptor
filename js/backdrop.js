@@ -1,5 +1,5 @@
 // Star Wars: Rogue Raptor — 20 Lore-Accurate Mission Backdrops
-// - 12 Planetary/Trench maps: 540x3840 continuous multi-zone terrains (~48s unique scroll!)
+// - 12 Planetary/Trench maps: 540x4200 seamlessly stitched non-repeating terrains (zero repeat!)
 // - 8 Space maps: Seamless deep starfield + separate slow-drifting high-res planet overlay!
 
 const MAP_W = 540;
@@ -173,7 +173,7 @@ export class BackdropCache {
     if (this.loading[id]) return;
     this.loading[id] = true;
 
-    const url = new URL(`../assets/bg_${id}.jpg?v=5`, import.meta.url).href;
+    const url = new URL(`../assets/bg_${id}.jpg?v=8`, import.meta.url).href;
     const img = new Image();
     const bake = () => {
       if (!img.naturalWidth || this.images[id]) return;
